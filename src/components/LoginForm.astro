@@ -1,0 +1,43 @@
+---
+import { Button, Form, Heading, Input, Notification } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+
+// Check for error parameter from middleware
+const url = new URL(Astro.request.url)
+const error = url.searchParams.get('error')
+const errorProps = error ? { 'aria-invalid': 'true', 'aria-describedby': 'login-error' } : {}
+---
+
+<div class="flex flex-col gap-8">
+  <div>
+    <Heading level="h1" size="h3" class="mb-4">
+      Login
+    </Heading>
+    <Form method="post" action="/login">
+      {error && (
+        <Notification id="login-error" type="warning" role="alert">
+          <Icon aria-hidden="true" name="lucide:frown" />
+          <p>
+            {error === 'invalid'
+              ? 'Incorrect email and password combination. Please try again.'
+              : 'Server error occurred. Please try again.'}
+          </p>
+        </Notification>
+      )}
+      <Input name="email" label="Email" type="email" autocomplete="username" value="admin@astro.demo" {...errorProps} />
+      <Input
+        name="password"
+        label="Password"
+        type="password"
+        autocomplete="current-password"
+        value="Astronaut570"
+        {...errorProps}
+      />
+      <div>
+        <Button htmlType="submit" type="secondary">
+          Sign in
+        </Button>
+      </div>
+    </Form>
+  </div>
+</div>
