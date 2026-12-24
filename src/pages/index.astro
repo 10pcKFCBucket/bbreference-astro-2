@@ -20,22 +20,36 @@ const projects = (await getCollection('projects'))
 const projectsInReview = projects.filter(({ status }) => status === 'In review').length
 
 const quickLinks = [
-  { href: '/users', label: 'Users', icon: 'lucide:users', count: 36, meta: 'members, 23 active', tone: 'users' },
+  {
+    href: '/users',
+    label: 'Current Season',
+    icon: 'lucide:users',
+    count: '23',
+    meta: 'active players',
+    tone: 'users',
+  },
   {
     href: '/projects',
-    label: 'Projects',
+    label: 'Full Stats',
     icon: 'lucide:folder-tree',
-    count: projects.length,
-    meta: `active, ${projectsInReview} in review`,
+    count: '89',
+    meta: `total players`,
     tone: 'projects',
   },
-  { href: '/messages', label: 'Messages', icon: 'lucide:mail', count: 0, meta: 'new messages', tone: 'messages' },
+  {
+    href: '/messages',
+    label: 'Match History',
+    icon: 'lucide:mail',
+    count: '90',
+    meta: 'games played',
+    tone: 'messages',
+  },
   {
     href: '/notifications',
-    label: 'Notifications',
+    label: 'Detailed Stats',
     icon: 'lucide:bell',
-    count: defaultUnreadCount,
-    meta: 'unread',
+    count: 3500,
+    meta: 'total plays recorded',
     tone: 'notifications',
   },
 ]
@@ -81,17 +95,13 @@ const activity = [
 ]
 ---
 
-<DefaultLayout title="Northstar Studio | Dashboard">
+<DefaultLayout title="BBReference | Home">
   <div class="workspace-page px-4 py-8" data-workspace>
     <header class="workspace-header">
-      <p class="workspace-date">
-        <time datetime="2026-11-24">Tuesday 24 November 2026</time>
-      </p>
       <Heading level="h1" size="h4">
-        Welcome back, Joe
+        Welcome to BBReference
       </Heading>
-      <p>Here's what's happening at Northstar Studio this week.</p>
-      <p class="demo-note">Demo workspace with sample data. Task changes reset when you refresh or leave this page.</p>
+      <p>v0.0.4</p>
     </header>
 
     <nav class="quick-links" aria-label="Quick links">
@@ -102,12 +112,10 @@ const activity = [
               <span class="quick-link-top">
                 <span class="quick-link-label">{link.label}</span>
                 <span class="quick-link-icon">
-                  <Icon aria-hidden="true" name={link.icon} size="1.25rem" />
+                  <Icon aria-hidden="true" name={link.icon} size="1.5rem" />
                 </span>
               </span>
-              <span class="quick-link-count" data-unread-count={link.tone === 'notifications' ? '' : undefined}>
-                {link.count}
-              </span>
+              <span class="quick-link-count">{link.count}</span>
               <span class="quick-link-meta">{link.meta}</span>
             </a>
           </li>
@@ -453,6 +461,10 @@ const activity = [
 
   .tone-notifications {
     --tile-hue: 255;
+  }
+
+  .tone-streaks {
+    --tile-hue: 855;
   }
 
   :global(.high-contrast) .quick-link {
