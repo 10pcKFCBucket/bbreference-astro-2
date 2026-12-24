@@ -64,7 +64,8 @@
     "prettier-plugin-css-order": "^2.2.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sass": "^1.108.2",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -72,7 +73,7 @@
     "accessible-astro-launcher": "^2.0.1"
   },
   "allowScripts": {
-    "esbuild@0.28.1": true,
+    "esbuild": true,
     "fsevents@2.3.3": true,
     "@parcel/watcher@2.5.1": true,
     "netlify-cli@27.23.0": true,
