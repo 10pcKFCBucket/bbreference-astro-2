@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config'
 import { fileURLToPath } from 'url'
 import icon from 'astro-icon'
 import mdx from '@astrojs/mdx'
-import netlify from '@astrojs/netlify'
 import tailwindcss from '@tailwindcss/vite'
 import { enhanceConfigForWorkspace } from './scripts/workspace-config.js'
 
@@ -37,12 +36,6 @@ const viteConfig = {
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'server',
-  adapter: netlify({
-    devFeatures: {
-      edgeFunctions: false,
-    },
-  }),
   compressHTML: true,
   site: 'https://accessible-astro-dashboard.incluud.dev',
   integrations: [icon({ iconDir: 'src/assets/img' }), mdx()],
