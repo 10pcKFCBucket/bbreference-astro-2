@@ -1,0 +1,93 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableColumn,
+  DataTableHeader,
+  DataTableInfo,
+  DataTablePagination,
+  DataTableRow,
+  DataTableSearch,
+  Heading,
+} from 'accessible-astro-components'
+import pbp from '../data/pbp'
+
+// Add up every entry for each player
+const totals: Record<string, { pa: number; ab: number; h: number; hr: number; rbi: number; r: number }> = {}
+for (const p of pbp) {
+  const t = (totals[p.name] ??= { pa: 0, ab: 0, h: 0, hr: 0, rbi: 0, r: 0 })
+  t.pa += 1
+  t.ab += p.ab
+  t.h += p.h
+  t.hr += p.hr
+  t.rbi += p.rbi
+  t.r += p.runs
+}
+
+const rows = Object.entries(totals)
+  .map(([name, t]) => ({ name, ...t, avg: t.ab ? t.h / t.ab : 0 }))
+  .sort((a, b) => a.name.localeCompare(b.name))
+
+const stats = ['pa', 'ab', 'h', 'hr', 'rbi', 'r', 'avg'] as const
+const pageSize = 12
+
+console.log(pbp.length)
+console.table(pbp.slice(0, 20))
+---
+
+<DefaultLayout title="Full stats">
+  <div class="px-4 py-8">
+    <Heading level="h1" size="h4">
+      Full stats
+    </Heading>
+
+    <div class="mt-6">
+      <DataTable id="full-stats" caption="Player stats" captionHidden={true} pageSize={pageSize}>
+        <DataTableSearch
+          slot="search"
+          id="stats-search"
+          label="Search players"
+          placeholder="Search by name..."
+          aria-controls="full-stats"
+        />
+
+        <DataTableHeader>
+          <DataTableColumn sortable sorted="ascending">
+            Player
+          </DataTableColumn>
+          {stats.map((key) => (
+            <DataTableColumn sortable numeric sortKey={key}>
+              {key.toUpperCase()}
+            </DataTableColumn>
+          ))}
+        </DataTableHeader>
+
+        <DataTableBody>
+          {rows.map((row) => (
+            <DataTableRow>
+              <DataTableCell as="th" scope="row" sortValue={row.name}>
+                {row.name}
+              </DataTableCell>
+              {stats.map((key) => (
+                <DataTableCell numeric sortKey={key} sortValue={row[key]}>
+                  {key === 'avg' ? row.avg.toFixed(3).replace(/^0/, '') : row[key]}
+                </DataTableCell>
+              ))}
+            </DataTableRow>
+          ))}
+        </DataTableBody>
+
+        <DataTableInfo
+          slot="info"
+          start={rows.length ? 1 : 0}
+          end={Math.min(pageSize, rows.length)}
+          total={rows.length}
+          template="Showing {start} to {end} of {total} players"
+        />
+        <DataTablePagination client slot="footer" ariaLabel="Stats table pagination" />
+      </DataTable>
+    </div>
+  </div>
+</DefaultLayout>
