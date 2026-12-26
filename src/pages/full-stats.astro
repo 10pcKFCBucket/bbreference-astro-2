@@ -91,11 +91,9 @@ console.table(pbp.slice(0, 20))
         />
 
         <DataTableHeader>
-          <DataTableColumn sortable sorted="ascending">
-            Player
-          </DataTableColumn>
+          <DataTableColumn sortable>Player</DataTableColumn>
           {stats.map((key) => (
-            <DataTableColumn sortable numeric sortKey={key}>
+            <DataTableColumn sortable numeric sorted="descending">
               {key.toUpperCase()}
             </DataTableColumn>
           ))}
