@@ -65,7 +65,7 @@ const isLoginPage = Astro.url.pathname === '/login'
       <ReducedMotion />
     </div>
     {!isLoginPage && <Navigation isFloating={true} />}
-    <main id="main-content" tabindex="-1" transition:animate="fade">
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <ToastProvider position="bottom-right" duration={5000} maxToasts={3} />

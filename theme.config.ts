@@ -7,9 +7,9 @@ export default defineThemeConfig({
   tagline: 'Dashboard theme for Astro',
   logo: logoImage,
   seo: {
-    title: 'Accessible Astro Dashboard',
+    title: 'BBReference',
     description:
-      'An accessible dashboard theme for Astro with a login page, data tables, drawers, toasts and a launcher, built on WCAG 2.2 AA.',
+      'The Homepage of the Brunswick Bombers',
     author: 'Incluud',
     image: '/social-preview-image.png',
   },
