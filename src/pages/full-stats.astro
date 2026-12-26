@@ -3,7 +3,6 @@ import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
 import 'tabulator-tables/dist/css/tabulator.min.css'
 import { career } from '../data/career'
-import roster from '../data/roster'
 ---
 
 <DefaultLayout title="Full Stats">
@@ -15,18 +14,22 @@ import roster from '../data/roster'
     <div class="mt-6">
       <label for="search">Search by Player Name</label>
       <input id="search" type="search" />
+      <br />
       <label for="min-pa">Minimum PA </label>
       <input id="min-pa" type="number" min="0" value="0" />
+      <br />
       <select id="gender">
-        <option value="all">All genders</option>
-        <option value="men">Men only</option>
-        <option value="women">Women only</option>
+        <option value="">All genders</option>
+        <option value="M">Men only</option>
+        <option value="W">Women only</option>
       </select>
+      <br />
       <select id="ebhs">
-        <option value="all">All high schools</option>
-        <option value="men">EBHS Alum only</option>
-        <option value="women">Non-EBHS Alum only</option>
+        <option value="">All high schools</option>
+        <option value="true">EBHS Alum only</option>
+        <option value="false">Non-EBHS Alum only</option>
       </select>
+      <br />
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
@@ -77,16 +80,22 @@ import roster from '../data/roster'
 
           const search = document.querySelector<HTMLInputElement>('#search')!
           const minPa = document.querySelector<HTMLInputElement>('#min-pa')!
+          const gender = document.querySelector<HTMLInputElement>('#gender')!
+          const ebhs = document.querySelector<HTMLInputElement>('#ebhs')!
 
           function applyFilters() {
             table.setFilter([
               { field: 'name', type: 'like', value: search.value },
               { field: 'pa', type: '>=', value: Number(minPa.value) },
+              { field: 'gender', type: 'like', value: gender.value },
+              { field: 'ebhs', type: 'like', value: ebhs.value },
             ])
           }
 
           search.addEventListener('input', applyFilters)
           minPa.addEventListener('input', applyFilters)
+          gender.addEventListener('input', applyFilters)
+          ebhs.addEventListener('input', applyFilters)
         })
       </script>
     </div>
