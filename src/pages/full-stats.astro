@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import 'tabulator-tables/dist/css/tabulator.css'
+import 'tabulator-tables/dist/css/tabulator_site.css'
 import { career } from '../data/career'
 ---
 
@@ -16,7 +16,7 @@ import { career } from '../data/career'
       <input id="search" type="search" />
       <br />
       <label for="min-pa">Minimum PA </label>
-      <input id="min-pa" type="number" min="0" value="0" />
+      <input id="min-pa" type="number" min="0" value="15" />
       <br />
       <select id="gender">
         <option value="">All genders</option>
@@ -43,7 +43,7 @@ import { career } from '../data/career'
           if (!el) return
           const table = new Tabulator(el, {
             data: JSON.parse(el.dataset.rows!),
-            layout: 'fitDataTable',
+            layout: 'fitData',
             minHeight: 500,
             maxHeight: 1000,
             responsiveLayout: 'hide',
@@ -53,7 +53,7 @@ import { career } from '../data/career'
             initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
               headerSortStartingDir: 'desc',
-              width: 30,
+              width: '6rem',
               hozAlign: 'right',
             },
             columns: [
@@ -64,22 +64,22 @@ import { career } from '../data/career'
                 width: 100,
                 hozAlign: 'left',
               },
-              { title: 'PA', field: 'pa', sorter: 'number' },
-              { title: 'AB', field: 'ab' },
-              { title: 'H', field: 'h' },
-              { title: '1B', field: '1b' },
-              { title: '2B', field: '2b' },
-              { title: '3B', field: '3b' },
-              { title: 'HR', field: 'hr' },
-              { title: 'BB', field: 'bb' },
-              { title: 'SO', field: 'so', headerSortStartingDir: 'asc' },
-              { title: 'SF', field: 'sf' },
-              { title: 'RBI', field: 'rbi' },
-              { title: 'R', field: 'runs' },
-              { title: 'AVG', field: 'avg', width: 50 },
-              { title: 'OBP', field: 'obp', width: 50 },
-              { title: 'SLG', field: 'slg', width: 50 },
-              { title: 'OPS', field: 'ops', width: 50 },
+              { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances' },
+              { title: 'AB', field: 'ab', headerTooltip: 'plate appearances' },
+              { title: 'H', field: 'h', headerTooltip: 'hits' },
+              { title: '1B', field: '1b', headerTooltip: 'singles' },
+              { title: '2B', field: '2b', headerTooltip: 'doubles' },
+              { title: '3B', field: '3b', headerTooltip: 'triples' },
+              { title: 'HR', field: 'hr', headerTooltip: 'home runs' },
+              { title: 'BB', field: 'bb', headerTooltip: 'walks' },
+              { title: 'SO', field: 'so', headerTooltip: 'strikeouts', headerSortStartingDir: 'asc' },
+              { title: 'SF', field: 'sf', headerTooltip: 'sacrifice flies' },
+              { title: 'RBI', field: 'rbi', headerTooltip: 'runs batted in' },
+              { title: 'R', field: 'runs', headerTooltip: 'runs' },
+              { title: 'AVG', field: 'avg', headerTooltip: 'batting average', width: '7rem' },
+              { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage', width: '7rem' },
+              { title: 'SLG', field: 'slg', headerTooltip: 'slugging', width: '7rem' },
+              { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging', width: '7rem' },
             ],
           })
 
