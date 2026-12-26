@@ -20,7 +20,6 @@ import { career } from '../data/career'
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
         const el = document.querySelector<HTMLElement>('#stats-table')!
-        const rate = (cell: any) => cell.getValue().toFixed(3).replace(/^0/, '')
 
         const table = new Tabulator(el, {
           data: JSON.parse(el.dataset.rows!),
@@ -57,10 +56,10 @@ import { career } from '../data/career'
             { title: 'SF', field: 'sf' },
             { title: 'RBI', field: 'rbi' },
             { title: 'R', field: 'runs' },
-            { title: 'AVG', field: 'avg', width: 50, formatter: rate },
-            { title: 'OBP', field: 'obp', width: 50, formatter: rate },
-            { title: 'SLG', field: 'slg', width: 50, formatter: rate },
-            { title: 'OPS', field: 'ops', width: 50, formatter: rate },
+            { title: 'AVG', field: 'avg', width: 50 },
+            { title: 'OBP', field: 'obp', width: 50 },
+            { title: 'SLG', field: 'slg', width: 50 },
+            { title: 'OPS', field: 'ops', width: 50 },
           ],
         })
 

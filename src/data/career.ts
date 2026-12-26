@@ -49,16 +49,17 @@ for (const play of pbp) {
   career.runs += play.runs
 }
 
+const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
+
 export const career = Object.entries(careerStats)
   .map(([name, t]) => ({
     name,
     ...t,
-    avg: t.ab ? t.h / t.ab : 0,
-    obp: t.ab ? (t.h + t.bb) / t.pa : 0,
-    slg: t.ab ? (t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa : 0,
-    ops: t.ab ? (t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa + (t.h + t.bb) / t.pa : 0,
+    avg: t.ab ? formatRate(t.h / t.ab) : 0,
+    obp: t.ab ? formatRate((t.h + t.bb) / t.pa) : 0,
+    slg: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa) : 0,
+    ops: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa + (t.h + t.bb) / t.pa) : 0,
   }))
-  .sort((a, b) => a.name.localeCompare(b.name))
-
-console.log(pbp.length)
-console.table(pbp.slice(0, 20))
+console.log(pbp.length + " plays loaded")
+console.log(career.length + " players loaded")
+console.table(career.slice(0, 20))
