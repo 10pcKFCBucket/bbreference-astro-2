@@ -15,57 +15,58 @@ import { career } from '../data/career'
       <label for="min-pa">Minimum PA </label>
       <input id="min-pa" type="number" min="0" value="0" />
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
-
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
-        const el = document.querySelector<HTMLElement>('#stats-table')!
-
-        const table = new Tabulator(el, {
-          data: JSON.parse(el.dataset.rows!),
-          layout: 'fitDataTable',
-          minHeight: 500,
-          maxHeight: 500,
-          responsiveLayout: 'hide',
-          selectableRange: true,
-          clipboard: 'copy',
-          columnDefaults: {
-            headerSortStartingDir: 'desc',
-            width: 30,
-            hozAlign: 'right',
-          },
-          initialSort: [{ column: 'pa', dir: 'desc' }],
-          columns: [
-            {
-              title: 'Player',
-              field: 'name',
-              headerFilter: 'input',
-              headerSortStartingDir: 'asc',
-              width: 100,
-              hozAlign: 'left',
+        document.addEventListener('astro:page-load', () => {
+          const el = document.querySelector<HTMLElement>('#stats-table')
+          if (!el) return
+          const table = new Tabulator(el, {
+            data: JSON.parse(el.dataset.rows!),
+            layout: 'fitDataTable',
+            minHeight: 500,
+            maxHeight: 500,
+            responsiveLayout: 'hide',
+            selectableRange: true,
+            clipboard: 'copy',
+            columnDefaults: {
+              headerSortStartingDir: 'desc',
+              width: 30,
+              hozAlign: 'right',
             },
-            { title: 'PA', field: 'pa', sorter: 'number' },
-            { title: 'AB', field: 'ab' },
-            { title: 'H', field: 'h' },
-            { title: '1B', field: '1b' },
-            { title: '2B', field: '2b' },
-            { title: '3B', field: '3b' },
-            { title: 'HR', field: 'hr' },
-            { title: 'BB', field: 'bb' },
-            { title: 'SO', field: 'so', headerSortStartingDir: 'asc' },
-            { title: 'SF', field: 'sf' },
-            { title: 'RBI', field: 'rbi' },
-            { title: 'R', field: 'runs' },
-            { title: 'AVG', field: 'avg', width: 50 },
-            { title: 'OBP', field: 'obp', width: 50 },
-            { title: 'SLG', field: 'slg', width: 50 },
-            { title: 'OPS', field: 'ops', width: 50 },
-          ],
-        })
+            initialSort: [{ column: 'pa', dir: 'desc' }],
+            columns: [
+              {
+                title: 'Player',
+                field: 'name',
+                headerFilter: 'input',
+                headerSortStartingDir: 'asc',
+                width: 100,
+                hozAlign: 'left',
+              },
+              { title: 'PA', field: 'pa', sorter: 'number' },
+              { title: 'AB', field: 'ab' },
+              { title: 'H', field: 'h' },
+              { title: '1B', field: '1b' },
+              { title: '2B', field: '2b' },
+              { title: '3B', field: '3b' },
+              { title: 'HR', field: 'hr' },
+              { title: 'BB', field: 'bb' },
+              { title: 'SO', field: 'so', headerSortStartingDir: 'asc' },
+              { title: 'SF', field: 'sf' },
+              { title: 'RBI', field: 'rbi' },
+              { title: 'R', field: 'runs' },
+              { title: 'AVG', field: 'avg', width: 50 },
+              { title: 'OBP', field: 'obp', width: 50 },
+              { title: 'SLG', field: 'slg', width: 50 },
+              { title: 'OPS', field: 'ops', width: 50 },
+            ],
+          })
 
-        document.querySelector<HTMLInputElement>('#min-pa')!.addEventListener('input', (e) => {
-          const min = Number((e.target as HTMLInputElement).value)
-          table.setFilter('pa', '>=', min)
+          document.querySelector<HTMLInputElement>('#min-pa')!.addEventListener('input', (e) => {
+            const min = Number((e.target as HTMLInputElement).value)
+            table.setFilter('pa', '>=', min)
+          })
         })
       </script>
     </div>
