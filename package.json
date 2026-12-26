@@ -49,6 +49,7 @@
     "@astrojs/netlify": "^8.2.14",
     "@eslint/js": "^10.0.1",
     "@iconify-json/lucide": "^1.2.164",
+    "@types/tabulator-tables": "^6.3.7",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "astro": "^7.4.14",
@@ -70,7 +71,8 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "accessible-astro-components": "^5.9.0",
-    "accessible-astro-launcher": "^2.0.1"
+    "accessible-astro-launcher": "^2.0.1",
+    "tabulator-tables": "^6.7.1"
   },
   "allowScripts": {
     "esbuild": true,

@@ -1,17 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
-import {
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableColumn,
-  DataTableHeader,
-  DataTableInfo,
-  DataTablePagination,
-  DataTableRow,
-  DataTableSearch,
-  Heading,
-} from 'accessible-astro-components'
+import { Heading } from 'accessible-astro-components'
+import 'tabulator-tables/dist/css/tabulator.min.css'
 import pbp from '../data/pbp'
 
 const hits = ['1B', '2B', '3B', 'HR']
@@ -31,7 +21,7 @@ const careerStats: Record<
     so: number
     sf: number
     rbi: number
-    r: number
+    runs: number
   }
 > = {}
 for (const play of pbp) {
@@ -47,7 +37,7 @@ for (const play of pbp) {
     so: 0,
     sf: 0,
     rbi: 0,
-    r: 0,
+    runs: 0,
   })
   career.pa += 1
   career.ab += ['BB', 'SF'].includes(play.result) ? 0 : 1
@@ -60,14 +50,20 @@ for (const play of pbp) {
   career.so += play.result === 'SO' ? 1 : 0
   career.sf += play.result === 'SF' ? 1 : 0
   career.rbi += play.rbi
-  career.r += play.runs
+  career.runs += play.runs
 }
 
 const rows = Object.entries(careerStats)
-  .map(([name, t]) => ({ name, ...t, avg: t.ab ? t.h / t.ab : 0, obp: 0 }))
+  .map(([name, t]) => ({
+    name,
+    ...t,
+    avg: t.ab ? t.h / t.ab : 0,
+    obp: t.ab ? (t.h + t.bb) / t.pa : 0,
+    slg: t.ab ? (t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa : 0,
+  }))
   .sort((a, b) => a.name.localeCompare(b.name))
 
-const stats = ['pa', 'ab', 'h', '1b', '2b', '3b', 'hr', 'bb', 'so', 'sf', 'rbi', 'r', 'avg', 'obp'] as const
+const stats = ['pa', 'ab', 'h', '1b', '2b', '3b', 'hr', 'bb', 'so', 'sf', 'rbi', 'runs', 'avg', 'obp', 'slg'] as const
 const pageSize = 20
 
 console.log(pbp.length)
@@ -81,48 +77,49 @@ console.table(pbp.slice(0, 20))
     </Heading>
 
     <div class="mt-6">
-      <DataTable id="full-stats" caption="Player stats" captionHidden={true} pageSize={pageSize}>
-        <DataTableSearch
-          slot="search"
-          id="stats-search"
-          label="Search players"
-          placeholder="Search by name..."
-          aria-controls="full-stats"
-        />
+      <label for="min-pa">Minimum PA </label>
+      <input id="min-pa" type="number" min="0" value="0" />
+      <div id="stats-table" data-rows={JSON.stringify(rows)}></div>
 
-        <DataTableHeader>
-          <DataTableColumn sortable>Player</DataTableColumn>
-          {stats.map((key) => (
-            <DataTableColumn sortable numeric sorted="descending">
-              {key.toUpperCase()}
-            </DataTableColumn>
-          ))}
-        </DataTableHeader>
+      <script>
+        import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
-        <DataTableBody>
-          {rows.map((row) => (
-            <DataTableRow>
-              <DataTableCell as="th" scope="row" sortValue={row.name}>
-                {row.name}
-              </DataTableCell>
-              {stats.map((key) => (
-                <DataTableCell numeric sortKey={key} sortValue={row[key]}>
-                  {key === 'avg' ? row.avg.toFixed(3).replace(/^0/, '') : row[key]}
-                </DataTableCell>
-              ))}
-            </DataTableRow>
-          ))}
-        </DataTableBody>
+        const el = document.querySelector<HTMLElement>('#stats-table')!
+        const rate = (cell: any) => cell.getValue().toFixed(3).replace(/^0/, '')
 
-        <DataTableInfo
-          slot="info"
-          start={rows.length ? 1 : 0}
-          end={Math.min(pageSize, rows.length)}
-          total={rows.length}
-          template="Showing {start} to {end} of {total} players"
-        />
-        <DataTablePagination client slot="footer" ariaLabel="Stats table pagination" />
-      </DataTable>
+        const table = new Tabulator(el, {
+          data: JSON.parse(el.dataset.rows!),
+          layout: 'fitDataStretch',
+          maxHeight: 500,
+          columnDefaults: {
+            headerSortStartingDir: 'desc',
+          },
+          initialSort: [{ column: 'pa', dir: 'desc' }],
+          columns: [
+            { title: 'Player', field: 'name', headerFilter: 'input', headerSortStartingDir: 'asc' },
+            { title: 'PA', field: 'pa', sorter: 'number' },
+            { title: 'AB', field: 'ab' },
+            { title: 'H', field: 'h' },
+            { title: '1B', field: '1b' },
+            { title: '2B', field: '2b' },
+            { title: '3B', field: '3b' },
+            { title: 'HR', field: 'hr' },
+            { title: 'BB', field: 'bb' },
+            { title: 'SO', field: 'so', headerSortStartingDir: 'asc' },
+            { title: 'SF', field: 'sf' },
+            { title: 'RBI', field: 'rbi' },
+            { title: 'R', field: 'runs' },
+            { title: 'AVG', field: 'avg', formatter: rate },
+            { title: 'OBP', field: 'obp', formatter: rate },
+            { title: 'SLG', field: 'slg', formatter: rate },
+          ],
+        })
+
+        document.querySelector<HTMLInputElement>('#min-pa')!.addEventListener('input', (e) => {
+          const min = Number((e.target as HTMLInputElement).value)
+          table.setFilter('pa', '>=', min)
+        })
+      </script>
     </div>
   </div>
 </DefaultLayout>
