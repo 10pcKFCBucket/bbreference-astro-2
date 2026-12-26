@@ -1,7 +1,6 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import 'tabulator-tables/dist/css/tabulator_site.css'
 import { career } from '../data/career'
 ---
 
@@ -36,6 +35,30 @@ import { career } from '../data/career'
       <br />
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
       <script>
+        import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'
+        import darkTheme from 'tabulator-tables/dist/css/tabulator_site_dark.css?url'
+        // Load both themes once, then only switch which one applies
+        function themeLink(id: string, href: string) {
+          let link = document.querySelector<HTMLLinkElement>('#' + id)
+          if (!link) {
+            link = document.createElement('link')
+            link.id = id
+            link.rel = 'stylesheet'
+            link.href = href
+            document.head.append(link)
+          }
+          return link
+        }
+
+        function applyTheme() {
+          const dark = document.documentElement.classList.contains('darkmode')
+          themeLink('tabulator-light', lightTheme).media = dark ? 'not all' : 'all'
+          themeLink('tabulator-dark', darkTheme).media = dark ? 'all' : 'not all'
+        }
+
+        applyTheme()
+        document.addEventListener('darkmode:change', applyTheme)
+        document.addEventListener('astro:page-load', applyTheme)
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
         document.addEventListener('astro:page-load', () => {
@@ -46,14 +69,13 @@ import { career } from '../data/career'
             layout: 'fitData',
             minHeight: 500,
             maxHeight: 1000,
-            responsiveLayout: 'hide',
             selectableRange: true,
             clipboard: 'copy',
             persistence: { sort: true, filter: true },
             initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
               headerSortStartingDir: 'desc',
-              width: '6rem',
+              width: 50,
               hozAlign: 'right',
             },
             columns: [
@@ -76,10 +98,10 @@ import { career } from '../data/career'
               { title: 'SF', field: 'sf', headerTooltip: 'sacrifice flies' },
               { title: 'RBI', field: 'rbi', headerTooltip: 'runs batted in' },
               { title: 'R', field: 'runs', headerTooltip: 'runs' },
-              { title: 'AVG', field: 'avg', headerTooltip: 'batting average', width: '7rem' },
-              { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage', width: '7rem' },
-              { title: 'SLG', field: 'slg', headerTooltip: 'slugging', width: '7rem' },
-              { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging', width: '7rem' },
+              { title: 'AVG', field: 'avg', headerTooltip: 'batting average', width: 80 },
+              { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage', width: 80 },
+              { title: 'SLG', field: 'slg', headerTooltip: 'slugging', width: 80 },
+              { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging', width: 80 },
             ],
           })
 
@@ -137,6 +159,9 @@ import { career } from '../data/career'
 </DefaultLayout>
 
 <style is:global>
+  #stats-table {
+    width: 100%;
+  }
   #stats-table.tabulator {
     font-size: 13px;
     font-family: 'Arial', monospace;
