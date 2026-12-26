@@ -1,4 +1,5 @@
 import pbp from '../data/pbp'
+import roster from '../data/roster'
 
 const hits = ['1B', '2B', '3B', 'HR']
 
@@ -19,9 +20,10 @@ const careerStats: Record<
     rbi: number
     runs: number
   }
-> = {}
+  > = {}
+
 for (const play of pbp) {
-  const career = (careerStats[play.name] ??= {
+  const career = (careerStats[play.player] ??= {
     pa: 0,
     ab: 0,
     h: 0,
@@ -49,6 +51,8 @@ for (const play of pbp) {
   career.runs += play.runs
 }
 
+const playerInfo = new Map(roster.map((player) => [player.name, player]))
+
 const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
 
 export const career = Object.entries(careerStats)
@@ -59,7 +63,10 @@ export const career = Object.entries(careerStats)
     obp: t.ab ? formatRate((t.h + t.bb) / t.pa) : 0,
     slg: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa) : 0,
     ops: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa + (t.h + t.bb) / t.pa) : 0,
+    gender: playerInfo.get(name)?.gender,
+    ebhs: playerInfo.get(name)?.ebhs,
   }))
 console.log(pbp.length + " plays loaded")
 console.log(career.length + " players loaded")
 console.table(career.slice(0, 20))
+console.log(roster)

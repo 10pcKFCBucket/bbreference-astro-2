@@ -328,14 +328,14 @@ year,season,day_of_week,game_number,batting_order,player_name,outs,runner1,runne
 2024,Fall,Friday,2,,Sarah,,FALSE,FALSE,FALSE,,O,,
 2024,Fall,Friday,2,,QiQi,,FALSE,FALSE,FALSE,,BB,,1
 2024,Fall,Friday,2,,Ray,,FALSE,FALSE,FALSE,,1B,1,1
-2024,Fall,Friday,2,,Kyle O,,FALSE,FALSE,FALSE,,HR,2,2
+2024,Fall,Friday,2,,Kyle O,,FALSE,FALSE,FALSE,,HR,2,1
 2024,Fall,Friday,2,,Ross,,FALSE,FALSE,FALSE,,3B,,1
 2024,Fall,Friday,2,,Irene,,FALSE,FALSE,FALSE,,1B,1,1
 2024,Fall,Friday,2,,Kyle,,FALSE,FALSE,FALSE,,1B,,
 2024,Fall,Friday,2,,Sarah,,FALSE,FALSE,FALSE,,O,,
 2024,Fall,Friday,2,,QiQi,,FALSE,FALSE,FALSE,,O,,
 2024,Fall,Friday,2,,Ray,,FALSE,FALSE,FALSE,,3B,,
-2024,Fall,Friday,2,,Kyle O,,FALSE,FALSE,FALSE,,1B,,
+2024,Fall,Friday,2,,Kyle O,,FALSE,FALSE,FALSE,,1B,,1
 2024,Fall,Friday,2,,Ross,,FALSE,FALSE,FALSE,,1B,,
 2024,Fall,Friday,2,,Irene,,FALSE,FALSE,FALSE,,SO,,
 2024,Fall,Friday,2,,Kyle,,FALSE,FALSE,FALSE,,1B,,

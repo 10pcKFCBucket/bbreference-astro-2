@@ -11,7 +11,7 @@ export default lines.map((line) => {
   return {
     gameId: get('year').slice(-2) + get('season').slice(0, 2) + get('day_of_week').slice(0, 2) + game_number,
     battingOrder: Number(get('batting_order')),
-    name: get('player_name'),
+    player: get('player_name'),
     outs: Number(get('outs')),
     runner1: Boolean(get('runner1')),
     runner2: Boolean(get('runner2')),
