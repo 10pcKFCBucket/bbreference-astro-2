@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import 'tabulator-tables/dist/css/tabulator.min.css'
+import 'tabulator-tables/dist/css/tabulator.css'
 import { career } from '../data/career'
 ---
 
@@ -41,16 +41,17 @@ import { career } from '../data/career'
             data: JSON.parse(el.dataset.rows!),
             layout: 'fitDataTable',
             minHeight: 500,
-            maxHeight: 500,
+            maxHeight: 1000,
             responsiveLayout: 'hide',
             selectableRange: true,
             clipboard: 'copy',
+            persistence: { sort: true, filter: true },
+            initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
               headerSortStartingDir: 'desc',
               width: 30,
               hozAlign: 'right',
             },
-            initialSort: [{ column: 'pa', dir: 'desc' }],
             columns: [
               {
                 title: 'Player',

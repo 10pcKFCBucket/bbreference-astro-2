@@ -5,7 +5,7 @@ import { Icon } from 'astro-icon/components'
 import { Avatar, Badge, Button, Drawer, Heading, Tooltip } from 'accessible-astro-components'
 import { defaultUnreadCount } from '../data/notifications'
 
-const version = 'v0.0.1.9'
+const version = 'v0.0.1.11'
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
