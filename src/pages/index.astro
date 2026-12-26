@@ -5,7 +5,7 @@ import { Icon } from 'astro-icon/components'
 import { Avatar, Badge, Button, Drawer, Heading, Tooltip } from 'accessible-astro-components'
 import { defaultUnreadCount } from '../data/notifications'
 
-const version = 'v0.0.1.11'
+const version = 'v0.0.1.12'
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
@@ -42,7 +42,7 @@ const quickLinks = [
     href: '/messages',
     label: 'Match History',
     icon: 'lucide:mail',
-    count: '90',
+    count: 98,
     meta: 'games played',
     tone: 'messages',
   },
@@ -50,7 +50,7 @@ const quickLinks = [
     href: '/notifications',
     label: 'Detailed Stats',
     icon: 'lucide:bell',
-    count: 3500,
+    count: 3521,
     meta: 'total plays recorded',
     tone: 'notifications',
   },

@@ -30,6 +30,10 @@ import { career } from '../data/career'
         <option value="false">Non-EBHS Alum only</option>
       </select>
       <br />
+      <button id="reset" type="button">
+        Clear filters
+      </button>
+      <br />
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
@@ -97,6 +101,35 @@ import { career } from '../data/career'
           minPa.addEventListener('input', applyFilters)
           gender.addEventListener('input', applyFilters)
           ebhs.addEventListener('input', applyFilters)
+
+          document.querySelector('#reset')!.addEventListener('click', () => {
+            controls.forEach((c) => {
+              c.value = c.id === 'min-games' ? '0' : ''
+              localStorage.removeItem(`career-stats-${c.id}`)
+            })
+            applyFilters()
+          })
+
+          const controls = [search, minPa, gender, ebhs]
+
+          controls.forEach((control) => {
+            const key = `career-stats-${control.id}`
+
+            // put back what the user had last time
+            try {
+              const saved = localStorage.getItem(key)
+              if (saved !== null) control.value = saved
+            } catch {}
+
+            // remember every change
+            control.addEventListener('input', () => {
+              try {
+                localStorage.setItem(key, control.value)
+              } catch {}
+            })
+          })
+
+          table.on('tableBuilt', applyFilters)
         })
       </script>
     </div>
