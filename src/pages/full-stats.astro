@@ -12,8 +12,20 @@ import { career } from '../data/career'
     </Heading>
 
     <div class="mt-6">
+      <label for="search">Search by Player Name</label>
+      <input id="search" type="search" />
       <label for="min-pa">Minimum PA </label>
       <input id="min-pa" type="number" min="0" value="0" />
+      <select id="gender">
+        <option value="all">All genders</option>
+        <option value="men">Men only</option>
+        <option value="women">Women only</option>
+      </select>
+      <select id="ebhs">
+        <option value="all">All high schools</option>
+        <option value="men">EBHS Alum only</option>
+        <option value="women">Non-EBHS Alum only</option>
+      </select>
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
@@ -62,10 +74,18 @@ import { career } from '../data/career'
             ],
           })
 
-          document.querySelector<HTMLInputElement>('#min-pa')!.addEventListener('input', (e) => {
-            const min = Number((e.target as HTMLInputElement).value)
-            table.setFilter('pa', '>=', min)
-          })
+          const search = document.querySelector<HTMLInputElement>('#search')!
+          const minPa = document.querySelector<HTMLInputElement>('#min-pa')!
+
+          function applyFilters() {
+            table.setFilter([
+              { field: 'name', type: 'like', value: search.value },
+              { field: 'pa', type: '>=', value: Number(minPa.value) },
+            ])
+          }
+
+          search.addEventListener('input', applyFilters)
+          minPa.addEventListener('input', applyFilters)
         })
       </script>
     </div>
@@ -76,5 +96,17 @@ import { career } from '../data/career'
   #stats-table.tabulator {
     font-size: 13px;
     font-family: 'Arial', monospace;
+  }
+  input#search,
+  input#min-pa {
+    field-sizing: fixed;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 10rem;
+    min-inline-size: 0;
+  }
+
+  input#min-pa {
+    inline-size: 4rem;
   }
 </style>
