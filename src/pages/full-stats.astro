@@ -66,17 +66,20 @@ import { career } from '../data/career'
           if (!el) return
           const table = new Tabulator(el, {
             data: JSON.parse(el.dataset.rows!),
-            layout: 'fitData',
+            layout: 'fitColumns',
             minHeight: 500,
             maxHeight: 1000,
             selectableRange: true,
             clipboard: 'copy',
+            rowHeader: { formatter: 'rownum', headerSort: false, hozAlign: 'right', resizable: false, frozen: true },
             persistence: { sort: true, filter: true },
             initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
+              headerHozAlign: 'center',
               headerSortStartingDir: 'desc',
               width: 50,
               hozAlign: 'right',
+              resizable: false,
             },
             columns: [
               {
@@ -86,22 +89,46 @@ import { career } from '../data/career'
                 width: 100,
                 hozAlign: 'left',
               },
-              { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances' },
-              { title: 'AB', field: 'ab', headerTooltip: 'plate appearances' },
-              { title: 'H', field: 'h', headerTooltip: 'hits' },
-              { title: '1B', field: '1b', headerTooltip: 'singles' },
-              { title: '2B', field: '2b', headerTooltip: 'doubles' },
-              { title: '3B', field: '3b', headerTooltip: 'triples' },
-              { title: 'HR', field: 'hr', headerTooltip: 'home runs' },
-              { title: 'BB', field: 'bb', headerTooltip: 'walks' },
-              { title: 'SO', field: 'so', headerTooltip: 'strikeouts', headerSortStartingDir: 'asc' },
-              { title: 'SF', field: 'sf', headerTooltip: 'sacrifice flies' },
-              { title: 'RBI', field: 'rbi', headerTooltip: 'runs batted in' },
-              { title: 'R', field: 'runs', headerTooltip: 'runs' },
-              { title: 'AVG', field: 'avg', headerTooltip: 'batting average', width: 80 },
-              { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage', width: 80 },
-              { title: 'SLG', field: 'slg', headerTooltip: 'slugging', width: 80 },
-              { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging', width: 80 },
+              {
+                title: 'Volume',
+                headerHozAlign: 'center',
+                columns: [
+                  { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances' },
+                  { title: 'AB', field: 'ab', sorter: 'number', headerTooltip: 'at bats' },
+                ],
+              },
+              {
+                title: 'Counting',
+                headerHozAlign: 'center',
+                columns: [
+                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits' },
+                  { title: '1B', field: '1b', sorter: 'number', headerTooltip: 'singles' },
+                  { title: '2B', field: '2b', sorter: 'number', headerTooltip: 'doubles' },
+                  { title: '3B', field: '3b', sorter: 'number', headerTooltip: 'triples' },
+                  { title: 'HR', field: 'hr', sorter: 'number', headerTooltip: 'home runs' },
+                  { title: 'BB', field: 'bb', sorter: 'number', headerTooltip: 'walks' },
+                  {
+                    title: 'SO',
+                    field: 'so',
+                    sorter: 'number',
+                    headerTooltip: 'strikeouts',
+                    headerSortStartingDir: 'asc',
+                  },
+                  { title: 'SF', field: 'sf', sorter: 'number', headerTooltip: 'sacrifice flies' },
+                  { title: 'RBI', field: 'rbi', sorter: 'number', headerTooltip: 'runs batted in' },
+                  { title: 'R', field: 'runs', sorter: 'number', headerTooltip: 'runs' },
+                ],
+              },
+              {
+                title: 'Rate',
+                headerHozAlign: 'center',
+                columns: [
+                  { title: 'AVG', field: 'avg', headerTooltip: 'batting average' },
+                  { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage' },
+                  { title: 'SLG', field: 'slg', headerTooltip: 'slugging' },
+                  { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging' },
+                ],
+              },
             ],
           })
 
@@ -126,7 +153,7 @@ import { career } from '../data/career'
 
           document.querySelector('#reset')!.addEventListener('click', () => {
             controls.forEach((c) => {
-              c.value = c.id === 'min-games' ? '0' : ''
+              c.value = c.id === 'min-pa' ? minPa.defaultValue : ''
               localStorage.removeItem(`career-stats-${c.id}`)
             })
             applyFilters()
@@ -177,5 +204,21 @@ import { career } from '../data/career'
 
   input#min-pa {
     inline-size: 4rem;
+  }
+  /* Give the title the full width of the column */
+  #stats-table.tabulator .tabulator-col-title {
+    padding-right: 0;
+  }
+
+  /* Move the arrow onto its own row under the title */
+  #stats-table.tabulator .tabulator-col-sorter {
+    position: static;
+    justify-content: center;
+    height: 10px;
+  }
+
+  /* Hide it on columns that aren't sorted */
+  #stats-table.tabulator .tabulator-col[aria-sort='none'] > .tabulator-col-content .tabulator-col-sorter {
+    visibility: hidden;
   }
 </style>
