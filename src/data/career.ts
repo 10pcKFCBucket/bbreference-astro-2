@@ -53,8 +53,8 @@ for (const play of pbp) {
 
 const playerInfo = new Map(roster.map((player) => [player.name, player]))
 
-const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
-const formatPercent = (percent: number) => Number(percent * 100).toFixed(1) + "%"
+export const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
+export const formatPercent = (percent: number) => Number(percent * 100).toFixed(1) + "%"
 
 export const career = Object.entries(careerStats)
   .map(([name, t]) => ({
@@ -70,8 +70,13 @@ export const career = Object.entries(careerStats)
     iso: t.ab ? formatRate((t['2b'] + t['3b'] * 2 + t.hr * 3) / t.ab) : 0,
     woba: formatRate((t.bb * 0.7 + t['1b'] * 0.85 + t['2b'] * 1.25 + t['3b'] * 1.6 + t.hr * 2) / t.pa),
     babip: (t.ab - t.so) ? formatRate(t.h / (t.ab - t.so)) : 0,
-    opsp: 'wip',
-    war: 'wip',
+    opsp: '',
+    war: '',
+    inplayp: '',
+    ballp: '',
+    foulp: '',
+    lookingp: '',
+    whiffp: ' ',
     gender: playerInfo.get(name)?.gender,
     ebhs: playerInfo.get(name)?.ebhs,
   }))

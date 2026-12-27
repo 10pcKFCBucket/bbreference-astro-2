@@ -42,7 +42,8 @@ import { career } from '../data/career'
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
         import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'
         import darkTheme from 'tabulator-tables/dist/css/tabulator_site_dark.css?url'
-        // Load both themes once, then only switch which one applies
+        import { formatRate, formatPercent } from '../data/career'
+
         function themeLink(id: string, href: string) {
           let link = document.querySelector<HTMLLinkElement>('#' + id)
           if (!link) {
@@ -72,6 +73,32 @@ import { career } from '../data/career'
         const width5 = 65
 
         document.addEventListener('astro:page-load', () => {
+          const sum = (data: any[], field: string) => data.reduce((total, row) => total + Number(row[field]), 0)
+          const div = (a: number, b: number) => (b ? a / b : 0)
+          const cellFormatRate = (cell: any) => formatRate(cell.getValue())
+          const cellFormatPercent = (cell: any) => formatPercent(cell.getValue())
+          const filteredAvg = (_values: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'ab'))
+          const filteredObp = (_values: any[], data: any[]) => div(sum(data, 'h') + sum(data, 'bb'), sum(data, 'pa'))
+          const filteredSlg = (_values: any[], data: any[]) =>
+            div(sum(data, '1b') + sum(data, '2b') * 2 + sum(data, '3b') * 3 + sum(data, 'hr') * 4, sum(data, 'ab'))
+          const filteredOps = (_values: any[], data: any[]) =>
+            div(sum(data, 'h') + sum(data, 'bb'), sum(data, 'pa')) +
+            div(sum(data, '1b') + sum(data, '2b') * 2 + sum(data, '3b') * 3 + sum(data, 'hr') * 4, sum(data, 'ab'))
+          const filteredKp = (_values: any[], data: any[]) => div(sum(data, 'so'), sum(data, 'pa'))
+          const filteredBbp = (_values: any[], data: any[]) => div(sum(data, 'bb'), sum(data, 'pa'))
+          const filteredBbkp = (_values: any[], data: any[]) => div(sum(data, 'bb') - sum(data, 'so'), sum(data, 'pa'))
+          const filteredIso = (_values: any[], data: any[]) =>
+            div(sum(data, '2b') * 1 + sum(data, '3b') * 2 + sum(data, 'hr') * 3, sum(data, 'ab'))
+          const filteredWoba = (_values: any[], data: any[]) =>
+            div(
+              sum(data, 'bb') * 0.7 +
+                sum(data, '1b') * 0.85 +
+                sum(data, '2b') * 1.25 +
+                sum(data, '3b') * 1.6 +
+                sum(data, 'hr') * 2,
+              sum(data, 'ab'),
+            )
+          const filteredBabip = (_values: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'pa') - sum(data, 'so'))
           const el = document.querySelector<HTMLElement>('#stats-table')
           if (!el) return
           const table = new Tabulator(el, {
@@ -93,6 +120,7 @@ import { career } from '../data/career'
             columnDefaults: {
               headerHozAlign: 'center',
               headerSortStartingDir: 'desc',
+              minWidth: 40,
               width: width1,
               hozAlign: 'right',
               resizable: false,
@@ -198,15 +226,41 @@ import { career } from '../data/career'
                 title: 'Rate',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'AVG', field: 'avg', sorter: 'number', headerTooltip: 'batting average', width: width4 },
-                  { title: 'OBP', field: 'obp', sorter: 'number', headerTooltip: 'on base percentage', width: width4 },
-                  { title: 'SLG', field: 'slg', sorter: 'number', headerTooltip: 'slugging', width: width4 },
+                  {
+                    title: 'AVG',
+                    field: 'avg',
+                    sorter: 'number',
+                    headerTooltip: 'batting average',
+                    width: width4,
+                    topCalc: filteredAvg,
+                    topCalcFormatter: cellFormatRate,
+                  },
+                  {
+                    title: 'OBP',
+                    field: 'obp',
+                    sorter: 'number',
+                    headerTooltip: 'on base percentage',
+                    width: width4,
+                    topCalc: filteredObp,
+                    topCalcFormatter: cellFormatRate,
+                  },
+                  {
+                    title: 'SLG',
+                    field: 'slg',
+                    sorter: 'number',
+                    headerTooltip: 'slugging',
+                    width: width4,
+                    topCalc: filteredSlg,
+                    topCalcFormatter: cellFormatRate,
+                  },
                   {
                     title: 'OPS',
                     field: 'ops',
                     sorter: 'number',
                     headerTooltip: 'on base plus slugging',
                     width: width4,
+                    topCalc: filteredOps,
+                    topCalcFormatter: cellFormatRate,
                   },
                 ],
               },
@@ -221,22 +275,44 @@ import { career } from '../data/career'
                     headerTooltip: 'strikeout percentage',
                     headerSortStartingDir: 'asc',
                     width: width5,
+                    topCalc: filteredKp,
+                    topCalcFormatter: cellFormatPercent,
                   },
-                  { title: 'BB%', field: 'bbp', sorter: 'number', headerTooltip: 'walk percentage', width: width5 },
+                  {
+                    title: 'BB%',
+                    field: 'bbp',
+                    sorter: 'number',
+                    headerTooltip: 'walk percentage',
+                    width: width5,
+                    topCalc: filteredBbp,
+                    topCalcFormatter: cellFormatPercent,
+                  },
                   {
                     title: 'BB-K%',
                     field: 'bbkp',
                     sorter: 'number',
                     headerTooltip: 'walks minus strikeouts percentage',
                     width: width5,
+                    topCalc: filteredBbkp,
+                    topCalcFormatter: cellFormatPercent,
                   },
-                  { title: 'ISO', field: 'iso', sorter: 'number', headerTooltip: 'isolated power', width: width5 },
+                  {
+                    title: 'ISO',
+                    field: 'iso',
+                    sorter: 'number',
+                    headerTooltip: 'isolated power',
+                    width: width5,
+                    topCalc: filteredIso,
+                    topCalcFormatter: cellFormatRate,
+                  },
                   {
                     title: 'wOBA',
                     field: 'woba',
                     sorter: 'number',
                     headerTooltip: 'weighted on base average',
                     width: width5,
+                    topCalc: filteredWoba,
+                    topCalcFormatter: cellFormatRate,
                   },
                   {
                     title: 'BABIP',
@@ -244,13 +320,64 @@ import { career } from '../data/career'
                     sorter: 'number',
                     headerTooltip: 'batting average on balls in play',
                     width: width5,
+                    topCalc: filteredBabip,
+                    topCalcFormatter: cellFormatRate,
                   },
-                  { title: 'OPS+', field: 'opsp', sorter: 'number', headerTooltip: 'adjusted OPS', width: width5 },
+                  {
+                    title: 'OPS+',
+                    field: 'opsp',
+                    sorter: 'number',
+                    headerTooltip: 'adjusted OPS',
+                    width: width5,
+                  },
                   {
                     title: 'WAR',
                     field: 'war',
                     sorter: 'number',
                     headerTooltip: 'wins above replacement',
+                    width: width5,
+                  },
+                ],
+              },
+              {
+                title: 'Plate Discipline',
+                headerHozAlign: 'center',
+                columns: [
+                  {
+                    title: 'In play',
+                    field: 'inplayp',
+                    sorter: 'number',
+                    headerTooltip: 'percentage of pitches hit in play',
+                    headerSortStartingDir: 'asc',
+                    width: width5,
+                  },
+                  {
+                    title: 'Ball',
+                    field: 'ballp',
+                    sorter: 'number',
+                    headerTooltip: 'percentage of pitches that were balls',
+                    headerSortStartingDir: 'asc',
+                    width: width5,
+                  },
+                  {
+                    title: 'Foul',
+                    field: 'foulp',
+                    sorter: 'number',
+                    headerTooltip: 'percentage of pitches that were fouls',
+                    width: width5,
+                  },
+                  {
+                    title: 'Looking',
+                    field: 'lookingp',
+                    sorter: 'number',
+                    headerTooltip: 'percentage of pitches that were strikes looking',
+                    width: width5,
+                  },
+                  {
+                    title: 'Whiff',
+                    field: 'whiffp',
+                    sorter: 'number',
+                    headerTooltip: 'percentage of pitches that were whiffs',
                     width: width5,
                   },
                 ],
