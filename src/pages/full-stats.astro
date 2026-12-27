@@ -13,10 +13,6 @@ import { career } from '../data/career'
     <div class="mt-6">
       <div class="filters">
         <div>
-          <label for="search">Search by Player Name</label>
-          <input id="search" type="search" />
-        </div>
-        <div>
           <label for="min-pa">Minimum PA </label>
           <input id="min-pa" type="number" min="0" value="15" />
         </div>
@@ -66,7 +62,7 @@ import { career } from '../data/career'
         document.addEventListener('darkmode:change', applyTheme)
         document.addEventListener('astro:page-load', applyTheme)
 
-        const width1 = 100
+        const width1 = 110
         const width2 = 55
         const width3 = 45
         const width4 = 55
@@ -99,6 +95,7 @@ import { career } from '../data/career'
               sum(data, 'ab'),
             )
           const filteredBabip = (_values: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'pa') - sum(data, 'so'))
+
           const el = document.querySelector<HTMLElement>('#stats-table')
           if (!el) return
           const table = new Tabulator(el, {
@@ -107,20 +104,26 @@ import { career } from '../data/career'
             minHeight: 500,
             maxHeight: 900,
             selectableRange: true,
+            selectableRangeRows: true,
+            selectableRangeColumns: true,
             clipboard: 'copy',
+            clipboardCopyRowRange: 'range',
+            clipboardCopyConfig: {
+              columnCalcs: false,
+            },
             rowHeader: {
               formatter: 'rownum',
               headerSort: false,
               hozAlign: 'right',
               frozen: true,
-              width: width3,
+              width: 30,
             },
             persistence: { sort: true, filter: true },
             initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
               headerHozAlign: 'center',
               headerSortStartingDir: 'desc',
-              minWidth: 40,
+              minWidth: 30,
               width: width1,
               hozAlign: 'right',
               resizable: false,
@@ -133,6 +136,8 @@ import { career } from '../data/career'
                 width: width1,
                 hozAlign: 'left',
                 frozen: true,
+                headerFilter: 'input',
+                headerFilterPlaceholder: 'Search...',
               },
               {
                 title: 'Volume',
@@ -385,21 +390,18 @@ import { career } from '../data/career'
             ],
           })
 
-          const search = document.querySelector<HTMLInputElement>('#search')!
           const minPa = document.querySelector<HTMLInputElement>('#min-pa')!
           const gender = document.querySelector<HTMLInputElement>('#gender')!
           const ebhs = document.querySelector<HTMLInputElement>('#ebhs')!
 
           function applyFilters() {
             table.setFilter([
-              { field: 'name', type: 'like', value: search.value },
               { field: 'pa', type: '>=', value: Number(minPa.value) },
               { field: 'gender', type: 'like', value: gender.value },
               { field: 'ebhs', type: 'like', value: ebhs.value },
             ])
           }
 
-          search.addEventListener('input', applyFilters)
           minPa.addEventListener('input', applyFilters)
           gender.addEventListener('input', applyFilters)
           ebhs.addEventListener('input', applyFilters)
@@ -412,7 +414,7 @@ import { career } from '../data/career'
             applyFilters()
           })
 
-          const controls = [search, minPa, gender, ebhs]
+          const controls = [minPa, gender, ebhs]
 
           controls.forEach((control) => {
             const key = `career-stats-${control.id}`
