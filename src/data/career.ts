@@ -54,15 +54,24 @@ for (const play of pbp) {
 const playerInfo = new Map(roster.map((player) => [player.name, player]))
 
 const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
+const formatPercent = (percent: number) => Number(percent * 100).toFixed(1) + "%"
 
 export const career = Object.entries(careerStats)
   .map(([name, t]) => ({
     name,
     ...t,
     avg: t.ab ? formatRate(t.h / t.ab) : 0,
-    obp: t.ab ? formatRate((t.h + t.bb) / t.pa) : 0,
-    slg: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa) : 0,
-    ops: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.pa + (t.h + t.bb) / t.pa) : 0,
+    obp: formatRate((t.h + t.bb) / t.pa),
+    slg: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.ab) : 0,
+    ops: t.ab ? formatRate((t['1b'] + t['2b'] * 2 + t['3b'] * 3 + t.hr * 4) / t.ab + (t.h + t.bb) / t.pa) : 0,
+    kp: formatPercent(t.so / t.pa),
+    bbp: formatPercent(t.bb / t.pa),
+    bbkp: formatPercent((t.bb - t.so) / t.pa),
+    iso: t.ab ? formatRate((t['2b'] + t['3b'] * 2 + t.hr * 3) / t.ab) : 0,
+    woba: formatRate((t.bb * 0.7 + t['1b'] * 0.85 + t['2b'] * 1.25 + t['3b'] * 1.6 + t.hr * 2) / t.pa),
+    babip: (t.ab - t.so) ? formatRate(t.h / (t.ab - t.so)) : 0,
+    opsp: 'wip',
+    war: 'wip',
     gender: playerInfo.get(name)?.gender,
     ebhs: playerInfo.get(name)?.ebhs,
   }))

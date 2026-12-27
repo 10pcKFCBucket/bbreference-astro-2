@@ -61,6 +61,12 @@ import { career } from '../data/career'
         document.addEventListener('astro:page-load', applyTheme)
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
+        const width1 = 100
+        const width2 = 50
+        const width3 = 40
+        const width4 = 55
+        const width5 = 65
+
         document.addEventListener('astro:page-load', () => {
           const el = document.querySelector<HTMLElement>('#stats-table')
           if (!el) return
@@ -71,13 +77,20 @@ import { career } from '../data/career'
             maxHeight: 1000,
             selectableRange: true,
             clipboard: 'copy',
-            rowHeader: { formatter: 'rownum', headerSort: false, hozAlign: 'right', resizable: false, frozen: true },
+            rowHeader: {
+              formatter: 'rownum',
+              headerSort: false,
+              hozAlign: 'right',
+              resizable: false,
+              frozen: true,
+              width: width3,
+            },
             persistence: { sort: true, filter: true },
             initialSort: [{ column: 'pa', dir: 'desc' }],
             columnDefaults: {
               headerHozAlign: 'center',
               headerSortStartingDir: 'desc',
-              width: 50,
+              width: width1,
               hozAlign: 'right',
               resizable: false,
             },
@@ -86,47 +99,99 @@ import { career } from '../data/career'
                 title: 'Player',
                 field: 'name',
                 headerSortStartingDir: 'asc',
-                width: 100,
+                width: width1,
                 hozAlign: 'left',
               },
               {
                 title: 'Volume',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances' },
-                  { title: 'AB', field: 'ab', sorter: 'number', headerTooltip: 'at bats' },
+                  { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances', width: width2 },
+                  { title: 'AB', field: 'ab', sorter: 'number', headerTooltip: 'at bats', width: width2 },
                 ],
               },
               {
                 title: 'Counting',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits' },
-                  { title: '1B', field: '1b', sorter: 'number', headerTooltip: 'singles' },
-                  { title: '2B', field: '2b', sorter: 'number', headerTooltip: 'doubles' },
-                  { title: '3B', field: '3b', sorter: 'number', headerTooltip: 'triples' },
-                  { title: 'HR', field: 'hr', sorter: 'number', headerTooltip: 'home runs' },
-                  { title: 'BB', field: 'bb', sorter: 'number', headerTooltip: 'walks' },
+                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits', width: width3 },
+                  { title: '1B', field: '1b', sorter: 'number', headerTooltip: 'singles', width: width3 },
+                  { title: '2B', field: '2b', sorter: 'number', headerTooltip: 'doubles', width: width3 },
+                  { title: '3B', field: '3b', sorter: 'number', headerTooltip: 'triples', width: width3 },
+                  { title: 'HR', field: 'hr', sorter: 'number', headerTooltip: 'home runs', width: width3 },
+                  { title: 'BB', field: 'bb', sorter: 'number', headerTooltip: 'walks', width: width3 },
                   {
                     title: 'SO',
                     field: 'so',
                     sorter: 'number',
                     headerTooltip: 'strikeouts',
                     headerSortStartingDir: 'asc',
+                    width: width3,
                   },
-                  { title: 'SF', field: 'sf', sorter: 'number', headerTooltip: 'sacrifice flies' },
-                  { title: 'RBI', field: 'rbi', sorter: 'number', headerTooltip: 'runs batted in' },
-                  { title: 'R', field: 'runs', sorter: 'number', headerTooltip: 'runs' },
+                  { title: 'SF', field: 'sf', sorter: 'number', headerTooltip: 'sacrifice flies', width: width3 },
+                  { title: 'RBI', field: 'rbi', sorter: 'number', headerTooltip: 'runs batted in', width: width3 },
+                  { title: 'R', field: 'runs', sorter: 'number', headerTooltip: 'runs', width: width3 },
                 ],
               },
               {
                 title: 'Rate',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'AVG', field: 'avg', headerTooltip: 'batting average' },
-                  { title: 'OBP', field: 'obp', headerTooltip: 'on base percentage' },
-                  { title: 'SLG', field: 'slg', headerTooltip: 'slugging' },
-                  { title: 'OPS', field: 'ops', headerTooltip: 'on base plus slugging' },
+                  { title: 'AVG', field: 'avg', sorter: 'number', headerTooltip: 'batting average', width: width4 },
+                  { title: 'OBP', field: 'obp', sorter: 'number', headerTooltip: 'on base percentage', width: width4 },
+                  { title: 'SLG', field: 'slg', sorter: 'number', headerTooltip: 'slugging', width: width4 },
+                  {
+                    title: 'OPS',
+                    field: 'ops',
+                    sorter: 'number',
+                    headerTooltip: 'on base plus slugging',
+                    width: width4,
+                  },
+                ],
+              },
+              {
+                title: 'Advanced',
+                headerHozAlign: 'center',
+                columns: [
+                  {
+                    title: 'K%',
+                    field: 'kp',
+                    sorter: 'number',
+                    headerTooltip: 'strikeout percentage',
+                    headerSortStartingDir: 'asc',
+                    width: width5,
+                  },
+                  { title: 'BB%', field: 'bbp', sorter: 'number', headerTooltip: 'walk percentage', width: width5 },
+                  {
+                    title: 'BB-K%',
+                    field: 'bbkp',
+                    sorter: 'number',
+                    headerTooltip: 'walks minus strikeouts percentage',
+                    width: width5,
+                  },
+                  { title: 'ISO', field: 'iso', sorter: 'number', headerTooltip: 'isolated power', width: width5 },
+                  {
+                    title: 'wOBA',
+                    field: 'woba',
+                    sorter: 'number',
+                    headerTooltip: 'weighted on base average',
+                    width: width5,
+                  },
+                  {
+                    title: 'BABIP',
+                    field: 'babip',
+                    sorter: 'number',
+                    headerTooltip: 'batting average on balls in play',
+                    width: width5,
+                  },
+                  { title: 'OPS+', field: 'opsp', sorter: 'number', headerTooltip: 'adjusted OPS', width: width5 },
+                  {
+                    title: 'WAR',
+                    field: 'war',
+                    sorter: 'number',
+                    headerTooltip: 'wins above replacement',
+                    width: width5,
+                  },
                 ],
               },
             ],
