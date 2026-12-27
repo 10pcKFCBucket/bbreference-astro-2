@@ -35,6 +35,7 @@ import { career } from '../data/career'
       <br />
       <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
       <script>
+        import { TabulatorFull as Tabulator } from 'tabulator-tables'
         import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'
         import darkTheme from 'tabulator-tables/dist/css/tabulator_site_dark.css?url'
         // Load both themes once, then only switch which one applies
@@ -59,11 +60,10 @@ import { career } from '../data/career'
         applyTheme()
         document.addEventListener('darkmode:change', applyTheme)
         document.addEventListener('astro:page-load', applyTheme)
-        import { TabulatorFull as Tabulator } from 'tabulator-tables'
 
         const width1 = 100
-        const width2 = 50
-        const width3 = 40
+        const width2 = 55
+        const width3 = 45
         const width4 = 55
         const width5 = 65
 
@@ -74,14 +74,13 @@ import { career } from '../data/career'
             data: JSON.parse(el.dataset.rows!),
             layout: 'fitColumns',
             minHeight: 500,
-            maxHeight: 1000,
+            maxHeight: 900,
             selectableRange: true,
             clipboard: 'copy',
             rowHeader: {
               formatter: 'rownum',
               headerSort: false,
               hozAlign: 'right',
-              resizable: false,
               frozen: true,
               width: width3,
             },
@@ -101,25 +100,68 @@ import { career } from '../data/career'
                 headerSortStartingDir: 'asc',
                 width: width1,
                 hozAlign: 'left',
+                frozen: true,
               },
               {
                 title: 'Volume',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'PA', field: 'pa', sorter: 'number', headerTooltip: 'plate appearances', width: width2 },
-                  { title: 'AB', field: 'ab', sorter: 'number', headerTooltip: 'at bats', width: width2 },
+                  {
+                    title: 'PA',
+                    field: 'pa',
+                    sorter: 'number',
+                    headerTooltip: 'plate appearances',
+                    width: width2,
+                    topCalc: 'sum',
+                  },
+                  {
+                    title: 'AB',
+                    field: 'ab',
+                    sorter: 'number',
+                    headerTooltip: 'at bats',
+                    width: width2,
+                    topCalc: 'sum',
+                  },
                 ],
               },
               {
                 title: 'Counting',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits', width: width3 },
-                  { title: '1B', field: '1b', sorter: 'number', headerTooltip: 'singles', width: width3 },
-                  { title: '2B', field: '2b', sorter: 'number', headerTooltip: 'doubles', width: width3 },
-                  { title: '3B', field: '3b', sorter: 'number', headerTooltip: 'triples', width: width3 },
-                  { title: 'HR', field: 'hr', sorter: 'number', headerTooltip: 'home runs', width: width3 },
-                  { title: 'BB', field: 'bb', sorter: 'number', headerTooltip: 'walks', width: width3 },
+                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits', width: width3, topCalc: 'sum' },
+                  {
+                    title: '1B',
+                    field: '1b',
+                    sorter: 'number',
+                    headerTooltip: 'singles',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  {
+                    title: '2B',
+                    field: '2b',
+                    sorter: 'number',
+                    headerTooltip: 'doubles',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  {
+                    title: '3B',
+                    field: '3b',
+                    sorter: 'number',
+                    headerTooltip: 'triples',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  {
+                    title: 'HR',
+                    field: 'hr',
+                    sorter: 'number',
+                    headerTooltip: 'home runs',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  { title: 'BB', field: 'bb', sorter: 'number', headerTooltip: 'walks', width: width3, topCalc: 'sum' },
                   {
                     title: 'SO',
                     field: 'so',
@@ -127,10 +169,25 @@ import { career } from '../data/career'
                     headerTooltip: 'strikeouts',
                     headerSortStartingDir: 'asc',
                     width: width3,
+                    topCalc: 'sum',
                   },
-                  { title: 'SF', field: 'sf', sorter: 'number', headerTooltip: 'sacrifice flies', width: width3 },
-                  { title: 'RBI', field: 'rbi', sorter: 'number', headerTooltip: 'runs batted in', width: width3 },
-                  { title: 'R', field: 'runs', sorter: 'number', headerTooltip: 'runs', width: width3 },
+                  {
+                    title: 'SF',
+                    field: 'sf',
+                    sorter: 'number',
+                    headerTooltip: 'sacrifice flies',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  {
+                    title: 'RBI',
+                    field: 'rbi',
+                    sorter: 'number',
+                    headerTooltip: 'runs batted in',
+                    width: width3,
+                    topCalc: 'sum',
+                  },
+                  { title: 'R', field: 'runs', sorter: 'number', headerTooltip: 'runs', width: width3, topCalc: 'sum' },
                 ],
               },
               {
