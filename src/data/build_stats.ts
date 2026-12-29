@@ -93,17 +93,35 @@ export const calcBabip = (_value: string, data: PlayerRow) => {
 
 export const byCareer = infoToRows(Object.entries(careerStats))
 
-export const byYear = (year: number) =>
-  infoToRows(Object.entries(yearStats).map(([name, y]) => [name, y[year]]))
+// one row per player per year
+export const yearRows = Object.entries(yearStats).flatMap(([name, years]) =>
+  Object.entries(years).flatMap(([year, t]) =>
+    infoToRows([[name, t]]).map((r) => ({ ...r, year: Number(year) })),
+  ),
+)
 
-export const bySeason = (year: number, season: string) =>
-  infoToRows(Object.entries(seasonStats).map(([name, y]) => [name, y[year]?.[season]]))
+// one row per player per season
+export const seasonRows = Object.entries(seasonStats).flatMap(([name, years]) =>
+  Object.entries(years).flatMap(([year, seasons]) =>
+    Object.entries(seasons).flatMap(([season, t]) =>
+      infoToRows([[name, t]]).map((r) => ({ ...r, year: Number(year), season })),
+    ),
+  ),
+)
 
-export const byTeam = (year: number, season: string, day: string) =>
-  infoToRows(Object.entries(dayOfWeekStats).map(([name, y]) => [name, y[year]?.[season]?.[day]]))
+// one row per player per team per season
+export const teamRows = Object.entries(dayOfWeekStats).flatMap(([name, years]) =>
+  Object.entries(years).flatMap(([year, seasons]) =>
+    Object.entries(seasons).flatMap(([season, days]) =>
+      Object.entries(days).flatMap(([team, t]) =>
+        infoToRows([[name, t]]).map((r) => ({ ...r, year: Number(year), season, team })),
+      ),
+    ),
+  ),
+)
 
 console.log(pbp.length + " plays loaded")
 console.log(byCareer.length + " players loaded")
 console.log(games.length + " games loaded")
-console.table(bySeason(2025, "Summer").slice(0,20))
+console.table(seasonRows.slice(0, 20))
 //console.log(gameStats['Joe'][2025]['Fall']['Thursday'][7])

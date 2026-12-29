@@ -3,7 +3,7 @@ import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
 import { byCareer } from '../data/build_stats'
 
-const version = 'v0.1.28'
+const version = 'v0.1.30'
 ---
 
 <DefaultLayout title="Full Stats">
@@ -22,16 +22,19 @@ const version = 'v0.1.28'
             <option value="dayOfWeek">Team</option>
           </select>
           <select id="year" aria-label="Year">
+            <option value="">All years</option>
             <option value="2026">2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
           </select>
           <select id="season" aria-label="Season">
+            <option value="">All seasons</option>
             <option value="Spring">Spring</option>
             <option value="Summer">Summer</option>
             <option value="Fall">Fall</option>
           </select>
           <select id="team" aria-label="Team">
+            <option value="">All teams</option>
             <option value="Thursday">Thursday</option>
             <option value="Friday">Friday</option>
             <option value="Saturday">Saturday</option>
@@ -166,6 +169,9 @@ const version = 'v0.1.28'
                 headerFilter: 'input',
                 headerFilterPlaceholder: 'Search...',
               },
+              { title: 'Year', field: 'year', width: width2, visible: false },
+              { title: 'Season', field: 'season', width: 70, visible: false },
+              { title: 'Team', field: 'team', width: 80, visible: false },
               {
                 title: 'Volume',
                 headerHozAlign: 'center',
@@ -440,42 +446,94 @@ const version = 'v0.1.28'
           const gender = document.querySelector<HTMLInputElement>('#gender')!
           const ebhs = document.querySelector<HTMLInputElement>('#ebhs')!
 
+          const split = document.querySelector<HTMLSelectElement>('#split')!
+          const year = document.querySelector<HTMLSelectElement>('#year')!
+          const season = document.querySelector<HTMLSelectElement>('#season')!
+          const team = document.querySelector<HTMLSelectElement>('#team')!
+
           function applyFilters() {
             table.setFilter([
               { field: 'pa', type: '>=', value: Number(minPa.value) },
               { field: 'gender', type: 'like', value: gender.value },
               { field: 'ebhs', type: 'like', value: ebhs.value },
             ])
+            greyOutEmpty()
           }
 
-          const split = document.querySelector<HTMLSelectElement>('#split')!
-          const year = document.querySelector<HTMLSelectElement>('#year')!
-          const season = document.querySelector<HTMLSelectElement>('#season')!
-          const team = document.querySelector<HTMLSelectElement>('#team')!
+          // a locked dropdown shows "All"; unlocking brings back the last choice
+          function lock(select: HTMLSelectElement, locked: boolean) {
+            if (locked) select.value = ''
+            else if (select.disabled) select.value = localStorage.getItem(`career-stats-${select.id}`) ?? ''
+            select.disabled = locked
+          }
+
+          // an empty value means "All", so it matches every row
+          function matches(r: any, picked = { year: year.value, season: season.value, team: team.value }) {
+            return (
+              (!picked.year || r.year === Number(picked.year)) &&
+              (!picked.season || r.season === picked.season) &&
+              (!picked.team || r.team === picked.team)
+            )
+          }
+
+          // grey out the choices that would leave the table empty
+          function greyOutEmpty() {
+            const rows: any[] =
+              split.value === 'year'
+                ? build.yearRows
+                : split.value === 'season'
+                  ? build.seasonRows
+                  : split.value === 'dayOfWeek'
+                    ? build.teamRows
+                    : []
+            const passesFilters = (r: any) =>
+              (!gender.value || String(r.gender).includes(gender.value)) &&
+              (!ebhs.value || String(r.ebhs) === ebhs.value)
+            const usable = rows.filter(passesFilters)
+            const current = { year: year.value, season: season.value, team: team.value }
+
+            for (const [key, select] of Object.entries({ year, season, team })) {
+              Array.from(select.options).forEach((option) => {
+                const picked = { ...current, [key]: option.value }
+                option.disabled = !!option.value && !usable.some((r) => matches(r, picked))
+              })
+            }
+          }
 
           function applySplit() {
             const view = split.value
-            year.hidden = view === 'career'
-            season.hidden = view !== 'season' && view !== 'dayOfWeek'
-            team.hidden = view !== 'dayOfWeek'
+            lock(year, view === 'career')
+            lock(season, view !== 'season' && view !== 'dayOfWeek')
+            lock(team, view !== 'dayOfWeek')
 
-            const y = Number(year.value)
+            const rows: any[] | null =
+              view === 'year'
+                ? build.yearRows
+                : view === 'season'
+                  ? build.seasonRows
+                  : view === 'dayOfWeek'
+                    ? build.teamRows
+                    : null
 
-            // only offer teams that played that season
-            Array.from(team.options).forEach((option) => {
-              option.disabled = build.byTeam(y, season.value, option.value).length === 0
-            })
-            if (team.selectedOptions[0]?.disabled) {
-              team.value = Array.from(team.options).find((o) => !o.disabled)?.value ?? team.value
+            // a choice with nothing to show falls back to "All", one dropdown at a time
+            const passes = (r: any) =>
+              (!gender.value || String(r.gender).includes(gender.value)) &&
+              (!ebhs.value || String(r.ebhs) === ebhs.value)
+            for (const select of [team, season, year]) {
+              if (rows && !rows.some((r) => passes(r) && matches(r))) select.value = ''
             }
 
-            if (view === 'year') table.setData(build.byYear(y))
-            else if (view === 'season') table.setData(build.bySeason(y, season.value))
-            else if (view === 'dayOfWeek') table.setData(build.byTeam(y, season.value, team.value))
-            else table.setData(build.byCareer)
+            table.setData(rows ? rows.filter((r) => matches(r)) : build.byCareer)
+            greyOutEmpty()
+
+            const show = (field: string, visible: boolean) =>
+              visible ? table.showColumn(field) : table.hideColumn(field)
+            show('year', view !== 'career')
+            show('season', view === 'season' || view === 'dayOfWeek')
+            show('team', view === 'dayOfWeek')
           }
 
-          ;[split, year, season, team].forEach((c) => c.addEventListener('change', applySplit))
+          ;[split, year, season, team, gender, ebhs].forEach((c) => c.addEventListener('change', applySplit))
 
           minPa.addEventListener('input', applyFilters)
           gender.addEventListener('input', applyFilters)
@@ -485,9 +543,9 @@ const version = 'v0.1.28'
             controls.forEach((c) => {
               const defaults: Record<string, string> = {
                 split: 'career',
-                year: '2026',
-                season: 'Spring',
-                team: 'Thursday',
+                year: '',
+                season: '',
+                team: '',
                 'min-pa': minPa.defaultValue,
               }
               c.value = defaults[c.id] ?? ''
@@ -530,10 +588,33 @@ const version = 'v0.1.28'
   .filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 130px;
+    gap: 50px;
   }
-  .filter select[hidden] {
-    display: none;
+  .filter > div:first-child {
+    flex: 0 0 30rem;
+    white-space: nowrap;
+  }
+  .filter > div:first-child select {
+    field-sizing: fixed;
+    inline-size: 7rem;
+  }
+  .filter {
+    align-items: flex-end;
+  }
+  .filter select option:disabled {
+    color: #888;
+    font-style: italic;
+  }
+  .filter select:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border: 1px dashed currentColor;
+  }
+  .filter select,
+  .filter input,
+  .filter button {
+    margin-block: 0;
+    block-size: 2.25rem;
   }
   #stats-table {
     width: 100%;
