@@ -5,8 +5,6 @@ import { Icon } from 'astro-icon/components'
 import { Avatar, Badge, Button, Drawer, Heading, Tooltip } from 'accessible-astro-components'
 import { defaultUnreadCount } from '../data/notifications'
 
-const version = 'v0.1.23'
-
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
   .map(({ id, data }) => ({
@@ -103,7 +101,6 @@ const activity = [
       <Heading level="h1" size="h4">
         Welcome to BBReference
       </Heading>
-      <p>{version}</p>
     </header>
 
     <nav class="quick-links" aria-label="Quick links">

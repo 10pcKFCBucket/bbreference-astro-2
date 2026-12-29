@@ -2,14 +2,15 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
 import { career } from '../data/build_stats'
+
+const version = 'v0.1.25'
 ---
 
 <DefaultLayout title="Full Stats">
   <div class="px-4 py-8">
     <Heading level="h1" size="h4">
-      Full stats
+      Full stats {version}
     </Heading>
-
     <div class="mt-6">
       <div class="filters">
         <div>

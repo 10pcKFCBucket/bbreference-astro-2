@@ -1,6 +1,7 @@
 import games from './games'
 import pbp from './pbp'
 import roster from './roster'
+//import master from './build_master'
 
 // Add up every entry for each player
 const careerStats: Record<
@@ -105,19 +106,7 @@ export const career = Object.entries(careerStats)
     ebhs: playerInfo.get(name)?.ebhs,
   }))
 
-const matchHistory: Record<
-  number, //year
-  Record<
-    string, //season
-    Record<
-      string, //gameId
-      number
-      >
-  >
-> = {}
-
 console.log(pbp.length + " plays loaded")
 console.log(career.length + " players loaded")
 console.log(games.length + " games loaded")
 console.table(career.slice(0, 20))
-console.log(matchHistory)

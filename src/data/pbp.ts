@@ -10,6 +10,10 @@ export default lines.map((line) => {
 
   return {
     gameId: get('year').slice(-2) + get('season').slice(0, 2) + get('day_of_week').slice(0, 2) + game_number,
+    year: Number(get('year')),
+    season: get('season'),
+    dayOfWeek: get('day_of_week'),
+    gameNumber: Number(get('game_number')),
     battingOrder: Number(get('batting_order')),
     player: get('player_name'),
     outs: Number(get('outs')),
