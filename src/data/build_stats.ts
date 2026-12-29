@@ -1,6 +1,6 @@
 import games from './games'
 import pbp from './pbp'
-import roster from './roster'
+import { infoToRows } from './roster'
 //import master from './build_master'
 
 // primary stats: the stats that cannot be derived from any other stat
@@ -89,21 +89,16 @@ export const calcWoba = (_value: string, data: PlayerRow) =>
 export const calcBabip = (_value: string, data: PlayerRow) =>
   data.ab - data.so ? formatRate(data.h / (data.ab - data.so)) : 0
 
+export const byCareer = infoToRows(Object.entries(careerStats))
 
-const playerInfo = new Map(roster.map((player) => [player.name, player]))
+export const byYear = (year: number) =>
+  infoToRows(Object.entries(yearStats).map(([name, y]) => [name, y[year]]))
 
-export const careers = Object.entries(careerStats)
-  .map(([name, t]) => ({
-    name,
-    id: playerInfo.get(name)?.id,
-    ...t,
-    gender: playerInfo.get(name)?.gender,
-    ebhs: playerInfo.get(name)?.ebhs,
-  }))
+export const bySeason = (year: number, season: string) =>
+  infoToRows(Object.entries(seasonStats).map(([name, y]) => [name, y[year]?.[season]]))
 
 console.log(pbp.length + " plays loaded")
-console.log(careers.length + " players loaded")
+console.log(byCareer.length + " players loaded")
 console.log(games.length + " games loaded")
-console.table(careers.slice(0, 20))
-console.table(careerStats)
-console.log(gameStats['Joe'][2025]['Fall']['Thursday'][7])
+console.table(bySeason(2025, "Summer").slice(0,20))
+//console.log(gameStats['Joe'][2025]['Fall']['Thursday'][7])

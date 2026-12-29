@@ -1,9 +1,9 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import { careers } from '../data/build_stats'
+import { byCareer } from '../data/build_stats'
 
-const version = 'v0.1.27'
+const version = 'v0.1.28'
 ---
 
 <DefaultLayout title="Full Stats">
@@ -12,7 +12,16 @@ const version = 'v0.1.27'
       Full stats {version}
     </Heading>
     <div class="mt-6">
-      <div class="filters">
+      <div class="filter">
+        <div>
+          <h6>Split by:</h6>
+          <select id="split">
+            <option value="career">Career</option>
+            <option value="year">Year</option>
+            <option value="season">Season</option>
+            <option value="dayOfWeek">Team</option>
+          </select>
+        </div>
         <div>
           <label for="min-pa">Minimum PA </label>
           <input id="min-pa" type="number" min="0" value="15" />
@@ -34,7 +43,7 @@ const version = 'v0.1.27'
         </button>
       </div>
 
-      <div class="mt-6" id="stats-table" data-rows={JSON.stringify(careers)}></div>
+      <div class="mt-6" id="stats-table" data-rows={JSON.stringify(byCareer)}></div>
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
         import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'
@@ -461,7 +470,7 @@ const version = 'v0.1.27'
 </DefaultLayout>
 
 <style is:global>
-  .filters {
+  .filter {
     display: flex;
     gap: 130px;
   }
