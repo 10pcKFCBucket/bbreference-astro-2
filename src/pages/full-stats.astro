@@ -1,9 +1,9 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import { career } from '../data/build_stats'
+import { careers } from '../data/build_stats'
 
-const version = 'v0.1.25'
+const version = 'v0.1.26'
 ---
 
 <DefaultLayout title="Full Stats">
@@ -34,7 +34,7 @@ const version = 'v0.1.25'
         </button>
       </div>
 
-      <div class="mt-6" id="stats-table" data-rows={JSON.stringify(career)}></div>
+      <div class="mt-6" id="stats-table" data-rows={JSON.stringify(careers)}></div>
       <script>
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
         import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'

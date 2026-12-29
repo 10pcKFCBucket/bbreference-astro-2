@@ -1,15 +1,14 @@
 import games from './games'
 import pbp from './pbp'
 import roster from './roster'
-//import master from './build_master'
+import master from './build_master'
 
-// Add up every entry for each player
-const careerStats: Record<
+// primary stats: the stats that cannot be derived from any other stat
+const primaryStats: Record<
   string,
   {
+    gp: number
     pa: number
-    ab: number
-    h: number
     '1b': number
     '2b': number
     '3b': number
@@ -23,10 +22,9 @@ const careerStats: Record<
   > = {}
 
 for (const play of pbp) {
-  const career = (careerStats[play.player] ??= {
+  const career = (primaryStats[play.player] ??= {
+    gp: 0,
     pa: 0,
-    ab: 0,
-    h: 0,
     '1b': 0,
     '2b': 0,
     '3b': 0,
@@ -48,6 +46,9 @@ for (const play of pbp) {
   career.rbi += play.rbi
   career.runs += play.runs
 }
+
+
+
 
 const playerInfo = new Map(roster.map((player) => [player.name, player]))
 
@@ -91,22 +92,16 @@ export const calcBabip = (_value: string, data: PlayerRow) =>
   data.ab - data.so ? formatRate(data.h / (data.ab - data.so)) : 0
 
 // calculating noncounting stats
-export const career = Object.entries(careerStats)
+export const careers = Object.entries(primaryStats)
   .map(([name, t]) => ({
     name,
     ...t,
-    opsp: '',
-    war: '',
-    inplayp: '',
-    ballp: '',
-    foulp: '',
-    lookingp: '',
-    whiffp: ' ',
     gender: playerInfo.get(name)?.gender,
     ebhs: playerInfo.get(name)?.ebhs,
   }))
 
 console.log(pbp.length + " plays loaded")
-console.log(career.length + " players loaded")
+console.log(careers.length + " players loaded")
 console.log(games.length + " games loaded")
-console.table(career.slice(0, 20))
+console.table(careers.slice(0, 20))
+console.log(master)
