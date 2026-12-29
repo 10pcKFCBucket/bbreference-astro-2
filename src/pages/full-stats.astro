@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Heading } from 'accessible-astro-components'
-import career from '../data/career'
+import { career } from '../data/build_stats'
 ---
 
 <DefaultLayout title="Full Stats">
@@ -38,7 +38,7 @@ import career from '../data/career'
         import { TabulatorFull as Tabulator } from 'tabulator-tables'
         import lightTheme from 'tabulator-tables/dist/css/tabulator_site.css?url'
         import darkTheme from 'tabulator-tables/dist/css/tabulator_site_dark.css?url'
-        import { formatRate, formatPercent } from '../data/career'
+        import { formatRate, formatPercent } from '../data/build_stats'
 
         function themeLink(id: string, href: string) {
           let link = document.querySelector<HTMLLinkElement>('#' + id)
@@ -165,7 +165,15 @@ import career from '../data/career'
                 title: 'Counting',
                 headerHozAlign: 'center',
                 columns: [
-                  { title: 'H', field: 'h', sorter: 'number', headerTooltip: 'hits', width: width3, topCalc: 'sum' },
+                  {
+                    title: 'H',
+                    field: 'h',
+                    sorter: 'number',
+                    headerTooltip: 'hits',
+                    width: width3,
+                    topCalc: 'sum',
+                    //mutator: (data) => data['1b'] + data['2b'] + data['3b'] + data['hr'],
+                  },
                   {
                     title: '1B',
                     field: '1b',
@@ -239,6 +247,7 @@ import career from '../data/career'
                     width: width4,
                     topCalc: filteredAvg,
                     topCalcFormatter: cellFormatRate,
+                    //mutator: (data) => (data.ab ? data.h / data.ab : 0),
                   },
                   {
                     title: 'OBP',

@@ -57,7 +57,8 @@ const playerInfo = new Map(roster.map((player) => [player.name, player]))
 export const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
 export const formatPercent = (percent: number) => Number(percent * 100).toFixed(1) + "%"
 
-const career = Object.entries(careerStats)
+// calculating noncounting stats
+export const career = Object.entries(careerStats)
   .map(([name, t]) => ({
     name,
     ...t,
@@ -82,8 +83,19 @@ const career = Object.entries(careerStats)
     ebhs: playerInfo.get(name)?.ebhs,
   }))
 
-export default career
+const matchHistory: Record<
+  number, //year
+  Record<
+    string, //season
+    Record<
+      string, //gameId
+      number
+      >
+  >
+> = {}
 
 console.log(pbp.length + " plays loaded")
 console.log(career.length + " players loaded")
-console.table(games.slice(0, 20))
+console.log(games.length + " games loaded")
+console.table(career.slice(0, 10))
+console.log(matchHistory)
