@@ -1,5 +1,6 @@
-import pbp from '../data/pbp'
-import roster from '../data/roster'
+import games from './games'
+import pbp from './pbp'
+import roster from './roster'
 
 const hits = ['1B', '2B', '3B', 'HR']
 
@@ -56,7 +57,7 @@ const playerInfo = new Map(roster.map((player) => [player.name, player]))
 export const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
 export const formatPercent = (percent: number) => Number(percent * 100).toFixed(1) + "%"
 
-export const career = Object.entries(careerStats)
+const career = Object.entries(careerStats)
   .map(([name, t]) => ({
     name,
     ...t,
@@ -80,6 +81,9 @@ export const career = Object.entries(careerStats)
     gender: playerInfo.get(name)?.gender,
     ebhs: playerInfo.get(name)?.ebhs,
   }))
+
+export default career
+
 console.log(pbp.length + " plays loaded")
 console.log(career.length + " players loaded")
-console.table(career.slice(0, 20))
+console.table(games.slice(0, 20))
