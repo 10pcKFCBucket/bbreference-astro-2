@@ -21,6 +21,22 @@ const version = 'v0.1.28'
             <option value="season">Season</option>
             <option value="dayOfWeek">Team</option>
           </select>
+          <select id="year" aria-label="Year">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+          <select id="season" aria-label="Season">
+            <option value="Spring">Spring</option>
+            <option value="Summer">Summer</option>
+            <option value="Fall">Fall</option>
+          </select>
+          <select id="team" aria-label="Team">
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
         </div>
         <div>
           <label for="min-pa">Minimum PA </label>
@@ -102,9 +118,10 @@ const version = 'v0.1.28'
                 sum(data, '2b') * 1.25 +
                 sum(data, '3b') * 1.6 +
                 sum(data, 'hr') * 2,
-              sum(data, 'ab'),
+              sum(data, 'pa'),
             )
-          const filteredBabip = (_values: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'pa') - sum(data, 'so'))
+          const filteredBabip = (_values: any[], data: any[]) =>
+            div(sum(data, 'h') - sum(data, 'hr'), sum(data, 'ab') - sum(data, 'so') - sum(data, 'hr') + sum(data, 'sf'))
 
           const el = document.querySelector<HTMLElement>('#stats-table')
           if (!el) return
@@ -431,19 +448,56 @@ const version = 'v0.1.28'
             ])
           }
 
+          const split = document.querySelector<HTMLSelectElement>('#split')!
+          const year = document.querySelector<HTMLSelectElement>('#year')!
+          const season = document.querySelector<HTMLSelectElement>('#season')!
+          const team = document.querySelector<HTMLSelectElement>('#team')!
+
+          function applySplit() {
+            const view = split.value
+            year.hidden = view === 'career'
+            season.hidden = view !== 'season' && view !== 'dayOfWeek'
+            team.hidden = view !== 'dayOfWeek'
+
+            const y = Number(year.value)
+
+            // only offer teams that played that season
+            Array.from(team.options).forEach((option) => {
+              option.disabled = build.byTeam(y, season.value, option.value).length === 0
+            })
+            if (team.selectedOptions[0]?.disabled) {
+              team.value = Array.from(team.options).find((o) => !o.disabled)?.value ?? team.value
+            }
+
+            if (view === 'year') table.setData(build.byYear(y))
+            else if (view === 'season') table.setData(build.bySeason(y, season.value))
+            else if (view === 'dayOfWeek') table.setData(build.byTeam(y, season.value, team.value))
+            else table.setData(build.byCareer)
+          }
+
+          ;[split, year, season, team].forEach((c) => c.addEventListener('change', applySplit))
+
           minPa.addEventListener('input', applyFilters)
           gender.addEventListener('input', applyFilters)
           ebhs.addEventListener('input', applyFilters)
 
           document.querySelector('#reset')!.addEventListener('click', () => {
             controls.forEach((c) => {
-              c.value = c.id === 'min-pa' ? minPa.defaultValue : ''
+              const defaults: Record<string, string> = {
+                split: 'career',
+                year: '2026',
+                season: 'Spring',
+                team: 'Thursday',
+                'min-pa': minPa.defaultValue,
+              }
+              c.value = defaults[c.id] ?? ''
               localStorage.removeItem(`career-stats-${c.id}`)
             })
+            applySplit()
             applyFilters()
           })
 
-          const controls = [minPa, gender, ebhs]
+          const controls = [split, year, season, team, minPa, gender, ebhs]
 
           controls.forEach((control) => {
             const key = `career-stats-${control.id}`
@@ -462,7 +516,10 @@ const version = 'v0.1.28'
             })
           })
 
-          table.on('tableBuilt', applyFilters)
+          table.on('tableBuilt', () => {
+            applySplit()
+            applyFilters()
+          })
         })
       </script>
     </div>
@@ -472,7 +529,11 @@ const version = 'v0.1.28'
 <style is:global>
   .filter {
     display: flex;
+    flex-wrap: wrap;
     gap: 130px;
+  }
+  .filter select[hidden] {
+    display: none;
   }
   #stats-table {
     width: 100%;

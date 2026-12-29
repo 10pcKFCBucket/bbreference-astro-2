@@ -86,8 +86,10 @@ export const calcIso = (_value: string, data: PlayerRow) =>
   data.ab ? formatRate((data['2b'] + data['3b'] * 2 + data.hr * 3) / data.ab) : 0
 export const calcWoba = (_value: string, data: PlayerRow) =>
   formatRate((data.bb * 0.7 + data['1b'] * 0.85 + data['2b'] * 1.25 + data['3b'] * 1.6 + data.hr * 2) / data.pa)
-export const calcBabip = (_value: string, data: PlayerRow) =>
-  data.ab - data.so ? formatRate(data.h / (data.ab - data.so)) : 0
+export const calcBabip = (_value: string, data: PlayerRow) => {
+  const inPlay = data.ab - data.so - data.hr + data.sf
+  return formatRate(inPlay ? (data.h - data.hr) / inPlay : 0)
+}
 
 export const byCareer = infoToRows(Object.entries(careerStats))
 
@@ -96,6 +98,9 @@ export const byYear = (year: number) =>
 
 export const bySeason = (year: number, season: string) =>
   infoToRows(Object.entries(seasonStats).map(([name, y]) => [name, y[year]?.[season]]))
+
+export const byTeam = (year: number, season: string, day: string) =>
+  infoToRows(Object.entries(dayOfWeekStats).map(([name, y]) => [name, y[year]?.[season]?.[day]]))
 
 console.log(pbp.length + " plays loaded")
 console.log(byCareer.length + " players loaded")
