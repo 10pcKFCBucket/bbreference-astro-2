@@ -1,60 +1,55 @@
 import games from './games'
 import pbp from './pbp'
 import roster from './roster'
-import master from './build_master'
+//import master from './build_master'
 
 // primary stats: the stats that cannot be derived from any other stat
-const primaryStats: Record<
-  string,
-  {
-    gp: number
-    pa: number
-    '1b': number
-    '2b': number
-    '3b': number
-    hr: number
-    bb: number
-    so: number
-    sf: number
-    rbi: number
-    runs: number
-  }
-  > = {}
+const emptyStats = () => ({
+  gp: 0, pa: 0, '1b': 0, '2b': 0, '3b': 0, hr: 0,
+  bb: 0, so: 0, sf: 0, rbi: 0, runs: 0,
+})
+type PrimaryStats = ReturnType<typeof emptyStats>
 
-for (const play of pbp) {
-  const career = (primaryStats[play.player] ??= {
-    gp: 0,
-    pa: 0,
-    '1b': 0,
-    '2b': 0,
-    '3b': 0,
-    hr: 0,
-    bb: 0,
-    so: 0,
-    sf: 0,
-    rbi: 0,
-    runs: 0,
-  })
-  career.pa += 1
-  career['1b'] += play.result === '1B' ? 1 : 0
-  career['2b'] += play.result === '2B' ? 1 : 0
-  career['3b'] += play.result === '3B' ? 1 : 0
-  career.hr += play.result === 'HR' ? 1 : 0
-  career.bb += play.result === 'BB' ? 1 : 0
-  career.so += play.result === 'SO' ? 1 : 0
-  career.sf += play.result === 'SF' ? 1 : 0
-  career.rbi += play.rbi
-  career.runs += play.runs
+function addPlay(t: PrimaryStats, play: (typeof pbp)[number]) {
+  t.pa += 1
+  t['1b'] += play.result === '1B' ? 1 : 0
+  t['2b'] += play.result === '2B' ? 1 : 0
+  t['3b'] += play.result === '3B' ? 1 : 0
+  t.hr += play.result === 'HR' ? 1 : 0
+  t.bb += play.result === 'BB' ? 1 : 0
+  t.so += play.result === 'SO' ? 1 : 0
+  t.sf += play.result === 'SF' ? 1 : 0
+  t.rbi += play.rbi
+  t.runs += play.runs
 }
 
+export const careerStats: Record<string, PrimaryStats> = {}
+export const yearStats: Record<string, Record<number, PrimaryStats>> = {}
+export const seasonStats: Record<string, Record<number, Record<string, PrimaryStats>>> = {}
+export const dayOfWeekStats: Record<string, Record<number, Record<string, Record<string, PrimaryStats>>>> = {}
+export const gameStats: Record<string, Record<number, Record<string, Record<string, Record<number, PrimaryStats>>>>> = {}
 
+for (const play of pbp) {
+  addPlay((careerStats[play.player] ??= emptyStats()), play)
 
+  const yearsY = (yearStats[play.player] ??= {})
+  addPlay((yearsY[play.year] ??= emptyStats()), play)
 
-const playerInfo = new Map(roster.map((player) => [player.name, player]))
+  const yearsS = (seasonStats[play.player] ??= {})
+  const seasonsS = (yearsS[play.year] ??= {})
+  addPlay((seasonsS[play.season] ??= emptyStats()), play)
 
-export const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
-export const formatPercent = (percent: number) => (percent * 100).toFixed(1) + "%"
+  const yearsD = (dayOfWeekStats[play.player] ??= {})
+  const seasonsD = (yearsD[play.year] ??= {})
+  const daysD = (seasonsD[play.season] ??= {})
+  addPlay((daysD[play.dayOfWeek] ??= emptyStats()), play)
 
+  const yearsG = (gameStats[play.player] ??= {})
+  const seasonsG = (yearsG[play.year] ??= {})
+  const daysG = (seasonsG[play.season] ??= {})
+  const gamesG = (daysG[play.dayOfWeek] ??= {})
+  addPlay((gamesG[play.gameNumber] ??= emptyStats()), play)
+}
 interface PlayerRow {
   pa: number
   ab: number
@@ -74,6 +69,9 @@ interface PlayerRow {
   ops: number
 }
 
+export const formatRate = (rate: number) => rate.toFixed(3).replace(/^0/, '')
+export const formatPercent = (percent: number) => (percent * 100).toFixed(1) + "%"
+
 export const calcAb = (_value: string, data: PlayerRow) => data.pa - data.bb - data.sf
 export const calcH = (_value: string, data: PlayerRow) => data['1b'] + data['2b'] + data['3b'] + data.hr
 export const calcAvg = (_value: string, data: PlayerRow) => formatRate(data.ab ? data.h / data.ab : 0)
@@ -91,10 +89,13 @@ export const calcWoba = (_value: string, data: PlayerRow) =>
 export const calcBabip = (_value: string, data: PlayerRow) =>
   data.ab - data.so ? formatRate(data.h / (data.ab - data.so)) : 0
 
-// calculating noncounting stats
-export const careers = Object.entries(primaryStats)
+
+const playerInfo = new Map(roster.map((player) => [player.name, player]))
+
+export const careers = Object.entries(careerStats)
   .map(([name, t]) => ({
     name,
+    id: playerInfo.get(name)?.id,
     ...t,
     gender: playerInfo.get(name)?.gender,
     ebhs: playerInfo.get(name)?.ebhs,
@@ -104,4 +105,5 @@ console.log(pbp.length + " plays loaded")
 console.log(careers.length + " players loaded")
 console.log(games.length + " games loaded")
 console.table(careers.slice(0, 20))
-console.log(master)
+console.table(careerStats)
+console.log(gameStats['Joe'][2025]['Fall']['Thursday'][7])
