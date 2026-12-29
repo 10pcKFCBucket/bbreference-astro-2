@@ -73,19 +73,19 @@ import { career } from '../data/build_stats'
           const div = (a: number, b: number) => (b ? a / b : 0)
           const cellFormatRate = (cell: any) => formatRate(cell.getValue())
           const cellFormatPercent = (cell: any) => formatPercent(cell.getValue())
-          const filteredAvg = (_values: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'ab'))
-          const filteredObp = (_values: any[], data: any[]) => div(sum(data, 'h') + sum(data, 'bb'), sum(data, 'pa'))
-          const filteredSlg = (_values: any[], data: any[]) =>
+          const filteredAvg = (_value: any[], data: any[]) => div(sum(data, 'h'), sum(data, 'ab'))
+          const filteredObp = (_value: any[], data: any[]) => div(sum(data, 'h') + sum(data, 'bb'), sum(data, 'pa'))
+          const filteredSlg = (_value: any[], data: any[]) =>
             div(sum(data, '1b') + sum(data, '2b') * 2 + sum(data, '3b') * 3 + sum(data, 'hr') * 4, sum(data, 'ab'))
-          const filteredOps = (_values: any[], data: any[]) =>
+          const filteredOps = (_value: any[], data: any[]) =>
             div(sum(data, 'h') + sum(data, 'bb'), sum(data, 'pa')) +
             div(sum(data, '1b') + sum(data, '2b') * 2 + sum(data, '3b') * 3 + sum(data, 'hr') * 4, sum(data, 'ab'))
-          const filteredKp = (_values: any[], data: any[]) => div(sum(data, 'so'), sum(data, 'pa'))
-          const filteredBbp = (_values: any[], data: any[]) => div(sum(data, 'bb'), sum(data, 'pa'))
-          const filteredBbkp = (_values: any[], data: any[]) => div(sum(data, 'bb') - sum(data, 'so'), sum(data, 'pa'))
-          const filteredIso = (_values: any[], data: any[]) =>
+          const filteredKp = (_value: any[], data: any[]) => div(sum(data, 'so'), sum(data, 'pa'))
+          const filteredBbp = (_value: any[], data: any[]) => div(sum(data, 'bb'), sum(data, 'pa'))
+          const filteredBbkp = (_value: any[], data: any[]) => div(sum(data, 'bb') - sum(data, 'so'), sum(data, 'pa'))
+          const filteredIso = (_value: any[], data: any[]) =>
             div(sum(data, '2b') * 1 + sum(data, '3b') * 2 + sum(data, 'hr') * 3, sum(data, 'ab'))
-          const filteredWoba = (_values: any[], data: any[]) =>
+          const filteredWoba = (_value: any[], data: any[]) =>
             div(
               sum(data, 'bb') * 0.7 +
                 sum(data, '1b') * 0.85 +
@@ -158,6 +158,7 @@ import { career } from '../data/build_stats'
                     headerTooltip: 'at bats',
                     width: width2,
                     topCalc: 'sum',
+                    mutator: (value, data) => data.pa - data.bb - data.sf,
                   },
                 ],
               },
@@ -172,7 +173,7 @@ import { career } from '../data/build_stats'
                     headerTooltip: 'hits',
                     width: width3,
                     topCalc: 'sum',
-                    //mutator: (data) => data['1b'] + data['2b'] + data['3b'] + data['hr'],
+                    mutator: (value, data) => data['1b'] + data['2b'] + data['3b'] + data.hr,
                   },
                   {
                     title: '1B',
@@ -247,7 +248,7 @@ import { career } from '../data/build_stats'
                     width: width4,
                     topCalc: filteredAvg,
                     topCalcFormatter: cellFormatRate,
-                    //mutator: (data) => (data.ab ? data.h / data.ab : 0),
+                    mutator: (value, data) => formatRate(data.ab ? data.h / data.ab : 0),
                   },
                   {
                     title: 'OBP',
@@ -257,6 +258,7 @@ import { career } from '../data/build_stats'
                     width: width4,
                     topCalc: filteredObp,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) => formatRate((data.h + data.bb) / data.pa),
                   },
                   {
                     title: 'SLG',
@@ -266,6 +268,8 @@ import { career } from '../data/build_stats'
                     width: width4,
                     topCalc: filteredSlg,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) =>
+                      formatRate(data.ab ? (data['1b'] + data['2b'] * 2 + data['3b'] * 3 + data.hr * 4) / data.ab : 0),
                   },
                   {
                     title: 'OPS',
@@ -275,6 +279,7 @@ import { career } from '../data/build_stats'
                     width: width4,
                     topCalc: filteredOps,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) => formatRate(Number(data.obp) + Number(data.slg)),
                   },
                 ],
               },
@@ -291,6 +296,7 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredKp,
                     topCalcFormatter: cellFormatPercent,
+                    mutator: (value, data) => formatPercent(Number(data.so) / Number(data.pa)),
                   },
                   {
                     title: 'BB%',
@@ -300,6 +306,7 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredBbp,
                     topCalcFormatter: cellFormatPercent,
+                    mutator: (value, data) => formatPercent(Number(data.bb) / Number(data.pa)),
                   },
                   {
                     title: 'BB-K%',
@@ -309,6 +316,7 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredBbkp,
                     topCalcFormatter: cellFormatPercent,
+                    mutator: (value, data) => formatPercent((Number(data.bb) - Number(data.so)) / Number(data.pa)),
                   },
                   {
                     title: 'ISO',
@@ -318,6 +326,8 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredIso,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) =>
+                      data.ab ? formatRate((data['2b'] + data['3b'] * 2 + data.hr * 3) / data.ab) : 0,
                   },
                   {
                     title: 'wOBA',
@@ -327,6 +337,11 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredWoba,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) =>
+                      formatRate(
+                        (data.bb * 0.7 + data['1b'] * 0.85 + data['2b'] * 1.25 + data['3b'] * 1.6 + data.hr * 2) /
+                          data.pa,
+                      ),
                   },
                   {
                     title: 'BABIP',
@@ -336,6 +351,7 @@ import { career } from '../data/build_stats'
                     width: width5,
                     topCalc: filteredBabip,
                     topCalcFormatter: cellFormatRate,
+                    mutator: (value, data) => (data.ab - data.so ? formatRate(data.h / (data.ab - data.so)) : 0),
                   },
                   {
                     title: 'OPS+',
